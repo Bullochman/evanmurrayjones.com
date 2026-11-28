@@ -175,6 +175,34 @@ h2 {
 .btn-ghost { border-color: var(--border); color: var(--text); }
 .btn-ghost:hover { border-color: var(--text); }
 
+/* ---------- Pitch band ---------- */
+.section-pitch {
+  max-width: none;
+  padding: clamp(3.5rem, 8vw, 6rem) 1.5rem;
+  background:
+    radial-gradient(120% 140% at 50% 0%, var(--accent-soft), transparent 60%),
+    var(--bg-soft);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+.pitch-wrap { max-width: 760px; margin: 0 auto; text-align: center; }
+.pitch-head {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 4.2vw, 2.9rem);
+  line-height: 1.12;
+  letter-spacing: -.02em;
+  margin: .4rem 0 1.3rem;
+  text-wrap: balance;
+}
+.pitch-lede {
+  color: var(--text-soft);
+  font-size: clamp(1.05rem, 1.6vw, 1.22rem);
+  max-width: 58ch;
+  margin: 0 auto 2rem;
+}
+.pitch-lede em { color: var(--accent); font-style: italic; }
+
 /* ---------- Featured app ---------- */
 .eyebrow-center { text-align: center; }
 .app-card {
