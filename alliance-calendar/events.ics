@@ -9,110 +9,6 @@ X-WR-CALDESC:Alliance event schedule. Times show in your local time automat
 REFRESH-INTERVAL;VALUE=DURATION:PT1H
 X-PUBLISHED-TTL:PT1H
 BEGIN:VEVENT
-UID:mg-20261117@evanmurrayjones.com
-DTSTAMP:20261117T184720Z
-LAST-MODIFIED:20261117T184720Z
-SEQUENCE:0
-DTSTART:20261117T230000Z
-DTEND:20261117T233000Z
-SUMMARY:⚔️ Marshall's Guard (tentative)
-DESCRIPTION:TENTATIVE: leaders are testing times. This event will update he
- re if it moves.\n\nAlliance Exercise. Start rallies with a weak squad\, jo
- in with your strongest.\n\nServer time 21:00 (UTC-2).\n\nTimes show in you
- r local time automatically\, on any device.
-URL:https://evanmurrayjones.com/alliance-calendar/
-STATUS:TENTATIVE
-TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Marshall's Guard in 10 minutes
-TRIGGER:-PT10M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:zs-20261117@evanmurrayjones.com
-DTSTAMP:20261117T184720Z
-LAST-MODIFIED:20261117T184720Z
-SEQUENCE:0
-DTSTART:20261117T234500Z
-DTEND:20261118T001500Z
-SUMMARY:🧟 Zombie Siege (tentative)
-DESCRIPTION:TENTATIVE: leaders are testing times. This event will update he
- re if it moves.\n\nDefend the base with the alliance.\n\nServer time 21:45
-  (UTC-2).\n\nTimes show in your local time automatically\, on any device.
-URL:https://evanmurrayjones.com/alliance-calendar/
-STATUS:TENTATIVE
-TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Zombie Siege in 10 minutes
-TRIGGER:-PT10M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:ds-team-a@evanmurrayjones.com
-DTSTAMP:20261117T184720Z
-LAST-MODIFIED:20261117T184720Z
-SEQUENCE:0
-DTSTART:20261121T010000Z
-DTEND:20261121T013000Z
-SUMMARY:🌪️ Desert Storm\, Team A
-DESCRIPTION:Team A battle\, Fridays 23:00 server time. Be online 10 minutes
-  early.\n\nServer time 23:00 (UTC-2)\, every Friday.\n\nTimes show in your
-  local time automatically\, on any device.
-URL:https://evanmurrayjones.com/alliance-calendar/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-RRULE:FREQ=WEEKLY;UNTIL=20270529T015959Z
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Desert Storm\, Team A in 10 minutes
-TRIGGER:-PT10M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:ds-team-b@evanmurrayjones.com
-DTSTAMP:20261117T184720Z
-LAST-MODIFIED:20261117T184720Z
-SEQUENCE:0
-DTSTART:20261120T110000Z
-DTEND:20261120T113000Z
-SUMMARY:🌪️ Desert Storm\, Team B
-DESCRIPTION:Team B battle\, Fridays 09:00 server time. Be online 10 minutes
-  early.\n\nServer time 09:00 (UTC-2)\, every Friday.\n\nTimes show in your
-  local time automatically\, on any device.
-URL:https://evanmurrayjones.com/alliance-calendar/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-RRULE:FREQ=WEEKLY;UNTIL=20270529T015959Z
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Desert Storm\, Team B in 10 minutes
-TRIGGER:-PT10M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:s3-end@evanmurrayjones.com
-DTSTAMP:20261117T193507Z
-LAST-MODIFIED:20261117T193507Z
-SEQUENCE:1
-DTSTART:20261123T020000Z
-DTEND:20261123T021500Z
-SUMMARY:🏁 Season 3 begins
-DESCRIPTION:Season 3 (Golden Kingdom) starts at server reset (Sun 11-22 8 P
- M CT). In-game timer 11-17 read 'Season: III — 5d 06:40'.\n\nServer time
-  00:00 (UTC-2).\n\nTimes show in your local time automatically\, on any de
- vice.
-URL:https://evanmurrayjones.com/alliance-calendar/
-STATUS:CONFIRMED
-TRANSP:TRANSPARENT
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:Season 3 begins in 10 minutes
-TRIGGER:-PT10M
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:daily-reset@evanmurrayjones.com
 DTSTAMP:20261117T184720Z
 LAST-MODIFIED:20261117T184720Z
@@ -130,19 +26,21 @@ PRIORITY:9
 RRULE:FREQ=DAILY;UNTIL=20270601T015959Z
 END:VEVENT
 BEGIN:VEVENT
-UID:mg-1119@evanmurrayjones.com
-DTSTAMP:20261118T185442Z
-LAST-MODIFIED:20261118T185442Z
+UID:mg-dec2026@evanmurrayjones.com
+DTSTAMP:20261205T061717Z
+LAST-MODIFIED:20261205T061717Z
 SEQUENCE:0
-DTSTART:20261119T023000Z
-DTEND:20261119T030000Z
+DTSTART:20261129T000000Z
+DTEND:20261129T003000Z
 SUMMARY:🛡️ Marshall's Guard
-DESCRIPTION:LJ announcement 11-18: MG 30 min after reset. Rally the Marshal
- \; join everyone's rallies.\n\nServer time 00:30 (UTC-2).\n\nTimes show in
-  your local time automatically\, on any device.
+DESCRIPTION:Alliance Exercise every 2 days. Start rallies with a weak squad
+ \, join with your strongest. Participate every time.\n\nServer time 22:00 
+ (UTC-2)\, every 2 days.\n\nTimes show in your local time automatically\, o
+ n any device.
 URL:https://evanmurrayjones.com/alliance-calendar/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
+RRULE:FREQ=DAILY;INTERVAL=2;UNTIL=20270104T015959Z
 BEGIN:VALARM
 ACTION:DISPLAY
 DESCRIPTION:Marshall's Guard in 10 minutes
@@ -150,22 +48,128 @@ TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
 BEGIN:VEVENT
-UID:glacierdon-1119@evanmurrayjones.com
-DTSTAMP:20261118T185442Z
-LAST-MODIFIED:20261118T185442Z
+UID:zombies-dec2026@evanmurrayjones.com
+DTSTAMP:20261205T061717Z
+LAST-MODIFIED:20261205T061717Z
 SEQUENCE:0
-DTSTART:20261119T030000Z
-DTEND:20261119T033000Z
-SUMMARY:🧊 Glacierdon
-DESCRIPTION:LJ announcement 11-18: right after Marshall's Guard.\n\nServer 
- time 01:00 (UTC-2).\n\nTimes show in your local time automatically\, on an
- y device.
+DTSTART:20261129T010000Z
+DTEND:20261129T013000Z
+SUMMARY:🧟 Zombies (Zombie Siege)
+DESCRIPTION:Defend the base with the alliance every 3 days.\n\nServer time 
+ 23:00 (UTC-2)\, every 3 days.\n\nTimes show in your local time automatical
+ ly\, on any device.
 URL:https://evanmurrayjones.com/alliance-calendar/
 STATUS:CONFIRMED
 TRANSP:TRANSPARENT
+RRULE:FREQ=DAILY;INTERVAL=3;UNTIL=20270104T015959Z
 BEGIN:VALARM
 ACTION:DISPLAY
-DESCRIPTION:Glacierdon in 10 minutes
+DESCRIPTION:Zombies (Zombie Siege) in 10 minutes
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:timed-attack-sun@evanmurrayjones.com
+DTSTAMP:20261205T061717Z
+LAST-MODIFIED:20261205T061717Z
+SEQUENCE:0
+DTSTART:20261130T003000Z
+DTEND:20261130T005000Z
+SUMMARY:⚔️ Timed Attack Practice
+DESCRIPTION:22:30 Prep → 22:40 Practice. Timed attack practices are essen
+ tial for Season 3 wars.\n\nServer time 22:30 (UTC-2)\, every Sunday.\n\nTi
+ mes show in your local time automatically\, on any device.
+URL:https://evanmurrayjones.com/alliance-calendar/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+RRULE:FREQ=WEEKLY;UNTIL=20270104T015959Z
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Timed Attack Practice in 10 minutes
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:timed-attack-tue@evanmurrayjones.com
+DTSTAMP:20261205T061717Z
+LAST-MODIFIED:20261205T061717Z
+SEQUENCE:0
+DTSTART:20261202T003000Z
+DTEND:20261202T005000Z
+SUMMARY:⚔️ Timed Attack Practice
+DESCRIPTION:22:30 Prep → 22:40 Practice. Timed attack practices are essen
+ tial for Season 3 wars.\n\nServer time 22:30 (UTC-2)\, every Tuesday.\n\nT
+ imes show in your local time automatically\, on any device.
+URL:https://evanmurrayjones.com/alliance-calendar/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+RRULE:FREQ=WEEKLY;UNTIL=20270104T015959Z
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Timed Attack Practice in 10 minutes
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:timed-attack-thu@evanmurrayjones.com
+DTSTAMP:20261205T061717Z
+LAST-MODIFIED:20261205T061717Z
+SEQUENCE:0
+DTSTART:20261204T003000Z
+DTEND:20261204T005000Z
+SUMMARY:⚔️ Timed Attack Practice
+DESCRIPTION:22:30 Prep → 22:40 Practice. Timed attack practices are essen
+ tial for Season 3 wars.\n\nServer time 22:30 (UTC-2)\, every Thursday.\n\n
+ Times show in your local time automatically\, on any device.
+URL:https://evanmurrayjones.com/alliance-calendar/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+RRULE:FREQ=WEEKLY;UNTIL=20270104T015959Z
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Timed Attack Practice in 10 minutes
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ds-team-b@evanmurrayjones.com
+DTSTAMP:20261205T061717Z
+LAST-MODIFIED:20261205T061717Z
+SEQUENCE:1
+DTSTART:20261204T200000Z
+DTEND:20261204T210000Z
+SUMMARY:🌪️ Desert Storm\, Team B
+DESCRIPTION:Team B battle\, Fridays 18:00 server time. Be online 10 minutes
+  early.\n\nServer time 18:00 (UTC-2)\, every Friday.\n\nTimes show in your
+  local time automatically\, on any device.
+URL:https://evanmurrayjones.com/alliance-calendar/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+RRULE:FREQ=WEEKLY;UNTIL=20270104T015959Z
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Desert Storm\, Team B in 10 minutes
+TRIGGER:-PT10M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:ds-team-a@evanmurrayjones.com
+DTSTAMP:20261205T061717Z
+LAST-MODIFIED:20261205T061717Z
+SEQUENCE:1
+DTSTART:20261205T010000Z
+DTEND:20261205T020000Z
+SUMMARY:🌪️ Desert Storm\, Team A
+DESCRIPTION:Team A battle\, Fridays 23:00 server time. Be online 10 minutes
+  early.\n\nServer time 23:00 (UTC-2)\, every Friday.\n\nTimes show in your
+  local time automatically\, on any device.
+URL:https://evanmurrayjones.com/alliance-calendar/
+STATUS:CONFIRMED
+TRANSP:TRANSPARENT
+RRULE:FREQ=WEEKLY;UNTIL=20270104T015959Z
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Desert Storm\, Team A in 10 minutes
 TRIGGER:-PT10M
 END:VALARM
 END:VEVENT
