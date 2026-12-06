@@ -400,11 +400,10 @@ async function initMap(){
       await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
     }
     map=L.map('map',{zoomControl:true,attributionControl:false,minZoom:3,maxZoom:16}).setView([LOC.lat,LOC.lon],8);
-    // Base = Esri World Imagery: real tiles at every zoom worldwide, so no "zoom not supported".
-    // Label/boundary overlays are capped (maxNativeZoom) so they upscale instead of ever requesting a level they lack.
+    // Base = Esri World Imagery only: it has real tiles at every zoom worldwide (0-19), so a
+    // "zoom not supported" tile can never appear. Imagery itself shows cities, coastline and terrain.
     L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:19,errorTileUrl:CLEAR}).addTo(map);
-    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:12,opacity:.85,errorTileUrl:CLEAR}).addTo(map);
-    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:12,opacity:.6,errorTileUrl:CLEAR}).addTo(map);
+    setTimeout(()=>map&&map.invalidateSize(),250); // fix sizing if the container grew after init
     marker();
     await loadFrames();
     setInterval(()=>{ if(!playing && !document.hidden) loadFrames().catch(()=>{}); }, 4*MIN); // keep the newest doppler live
