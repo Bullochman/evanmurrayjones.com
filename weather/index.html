@@ -399,10 +399,12 @@ async function initMap(){
       const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.appendChild(css);
       await loadScript('https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
     }
-    map=L.map('map',{zoomControl:true,attributionControl:false,minZoom:3,maxZoom:15}).setView([LOC.lat,LOC.lon],7);
-    // maxNativeZoom + a transparent error tile = every reachable zoom stays filled (upscaled if needed), never a "zoom not supported" tile
-    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:15,maxNativeZoom:16,errorTileUrl:CLEAR}).addTo(map);
-    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:15,maxNativeZoom:16,opacity:.7,errorTileUrl:CLEAR}).addTo(map);
+    map=L.map('map',{zoomControl:true,attributionControl:false,minZoom:3,maxZoom:16}).setView([LOC.lat,LOC.lon],8);
+    // Base = Esri World Imagery: real tiles at every zoom worldwide, so no "zoom not supported".
+    // Label/boundary overlays are capped (maxNativeZoom) so they upscale instead of ever requesting a level they lack.
+    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:19,errorTileUrl:CLEAR}).addTo(map);
+    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:12,opacity:.85,errorTileUrl:CLEAR}).addTo(map);
+    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Transportation/MapServer/tile/{z}/{y}/{x}',{maxZoom:16,maxNativeZoom:12,opacity:.6,errorTileUrl:CLEAR}).addTo(map);
     marker();
     await loadFrames();
     setInterval(()=>{ if(!playing && !document.hidden) loadFrames().catch(()=>{}); }, 4*MIN); // keep the newest doppler live
@@ -419,7 +421,7 @@ async function loadFrames(){
   frames=past.concat(now).map(f=>({t:f.time*1000,path:f.path,fc:now.includes(f)}));
   radarLayers.forEach(l=>map.removeLayer(l)); radarLayers=[];
   frames.forEach(f=>{
-    const l=L.tileLayer(`${api.host}${f.path}/256/{z}/{x}/{y}/4/1_1.png`,{opacity:0,zIndex:300,maxZoom:15,maxNativeZoom:12,errorTileUrl:CLEAR,keepBuffer:4});
+    const l=L.tileLayer(`${api.host}${f.path}/256/{z}/{x}/{y}/4/1_1.png`,{opacity:0,zIndex:300,maxZoom:16,maxNativeZoom:12,errorTileUrl:CLEAR,keepBuffer:4});
     l.addTo(map); radarLayers.push(l);
   });
   $('#tl').max=String(frames.length-1);
