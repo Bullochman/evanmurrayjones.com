@@ -117,6 +117,12 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .leaflet-container{background:#09131f!important}
 /* darken OSM base into a dark map (radar overlay is NOT filtered) */
 .dark-base{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.75)}
+/* radar latency readout: most-recent doppler time + live clock + how far behind real-time */
+#radarMeta{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:12px 2px 2px;font-size:.92rem;color:var(--dim)}
+#radarMeta .age{font-weight:700;padding:3px 11px;border-radius:999px}
+#radarMeta .age.ok{color:#8df0b8;background:rgba(141,240,184,.12)}
+#radarMeta .age.warn{color:#ffce73;background:rgba(255,206,115,.14)}
+#radarMeta .age.bad{color:#ff6f61;background:rgba(255,111,97,.16)}
 
 /* ---------- footer / credit ---------- */
 #credit{color:var(--faint);font-size:.72rem;text-align:center;margin-top:16px;line-height:1.7}
@@ -198,6 +204,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   <div class="h2" style="margin-top:14px">Live radar</div>
   <div class="card" id="radarCard">
     <div id="map"><div class="lbl" id="mapLbl">Tap to load radar</div></div>
+    <div id="radarMeta">
+      <span id="rmLatest">📡 Radar loading…</span>
+      <span id="rmClock">🕐 —</span>
+      <span id="rmAge" class="age"></span>
+    </div>
     <div id="radarCtl">
       <button id="playBtn" aria-label="Play radar">▶</button>
       <input id="tl" type="range" min="0" max="0" value="0" aria-label="Radar time" />
@@ -390,7 +401,7 @@ async function loadAlerts(){
 }
 
 /* ---------- radar map (Leaflet + RainViewer, lazy) ---------- */
-let map=null, radarLayers=[], frames=[], fi=0, playing=false, playT=null, mapLoaded=false;
+let map=null, radarLayers=[], frames=[], fi=0, playing=false, playT=null, mapLoaded=false, latestDopplerT=0;
 const CLEAR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='; // 1x1 transparent
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 async function initMap(){
@@ -420,6 +431,7 @@ async function loadFrames(){
   const api=await get('https://api.rainviewer.com/public/weather-maps.json');
   const past=(api.radar&&api.radar.past)||[], now=(api.radar&&api.radar.nowcast)||[];
   frames=past.concat(now).map(f=>({t:f.time*1000,path:f.path,fc:now.includes(f)}));
+  latestDopplerT = past.length ? past[past.length-1].time*1000 : 0; // newest observed scan = most recent doppler
   radarLayers.forEach(l=>map.removeLayer(l)); radarLayers=[];
   frames.forEach(f=>{
     // RainViewer radar only has native tiles to z7 (beyond that it returns a "Zoom Level Not Supported"
@@ -444,6 +456,16 @@ function play(){ playing=true; $('#playBtn').textContent='⏸';
   playT=setInterval(()=>{ let n=fi+1; if(n>=frames.length){n=0;} showFrame(n); },500); }
 function stop(){ playing=false; $('#playBtn').textContent='▶'; clearInterval(playT); }
 function togglePlay(){ playing?stop():play(); }
+// live latency readout: show the newest doppler time, a ticking real-time clock, and the gap between them
+function updateRadarMeta(){
+  const now=Date.now();
+  const C=document.getElementById('rmClock'); if(C) C.textContent='🕐 '+new Date(now).toLocaleTimeString([],{hour:'numeric',minute:'2-digit',second:'2-digit',hour12:PREFS.clock==='12'});
+  const L=document.getElementById('rmLatest'), A=document.getElementById('rmAge');
+  if(!latestDopplerT){ if(L)L.textContent='📡 Radar loading…'; if(A){A.textContent='';A.className='age';} return; }
+  if(L) L.textContent='📡 Latest doppler '+hm(latestDopplerT);
+  const sec=Math.max(0,Math.round((now-latestDopplerT)/1000)), mm=Math.floor(sec/60), ss=sec%60;
+  if(A){ A.textContent='⏱ '+(mm?mm+'m ':'')+ss+'s behind live'; A.className='age '+(sec<300?'ok':sec<600?'warn':'bad'); }
+}
 
 /* ---------- places UI ---------- */
 function renderChips(){
@@ -558,6 +580,7 @@ document.addEventListener('visibilitychange',()=>{ if(!document.hidden && CUR &&
 $('#placeName').textContent=LOC.name;
 renderChips();
 refresh();
+updateRadarMeta(); setInterval(updateRadarMeta,1000); // tick the latency clock every second
 if(PREFS.geoOnOpen==='yes' && navigator.geolocation){ useGeo(); }
 })();
 </script>
