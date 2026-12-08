@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Redirecting to mail…</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://mail.google.com/a/evanmurrayjones.com/">
+<meta http-equiv="refresh" content="0; url=https://mail.google.com/a/evanmurrayjones.com/">
+<style>
+  :root{--bg:#f6f4ef;--fg:#2b2620;--accent:#b8743a}
+  @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15130f;--fg:#efe9df;--accent:#d98a4a}}
+  :root[data-theme="dark"]{--bg:#15130f;--fg:#efe9df;--accent:#d98a4a}
+  html,body{height:100%}
+  body{margin:0;background:var(--bg);color:var(--fg);
+    font:17px/1.5 Georgia,"Times New Roman",serif;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:24px}
+  .wrap{max-width:30rem}
+  h1{font-size:1.4rem;margin:0 0 .4rem}
+  p{margin:.3rem 0;opacity:.85}
+  a{color:var(--accent);font-weight:bold}
+  .spin{width:28px;height:28px;margin:0 auto 18px;border:3px solid color-mix(in srgb,var(--fg) 25%,transparent);
+    border-top-color:var(--accent);border-radius:50%;animation:s .8s linear infinite}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="spin" aria-hidden="true"></div>
+    <h1>Taking you to your mail…</h1>
+    <p>If nothing happens, <a href="https://mail.google.com/a/evanmurrayjones.com/">open your inbox here</a>.</p>
+  </div>
+  <script>location.replace("https://mail.google.com/a/evanmurrayjones.com/");</script>
+</body>
+</html>
