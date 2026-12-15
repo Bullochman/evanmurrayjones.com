@@ -94,6 +94,20 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .wh .s small{font-size:.7rem;color:var(--dim);font-weight:400}
 .wh .g{font-size:.72rem;color:var(--faint);min-height:1em;margin-top:1px}
 .wh.now .t{color:var(--accent);font-weight:600}
+/* activity advisor (leaf blowing / drone / fishing) */
+#windActs{margin-top:6px}
+.act{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--edge)}
+.act:last-child{border-bottom:none}
+.act .ae{grid-row:1/3;align-self:center;text-align:center;font-size:1.35rem}
+.an{grid-column:2;grid-row:1;font-weight:500}
+.an small{display:block;color:var(--dim);font-size:.78rem;font-weight:400;margin-top:1px}
+.ap{grid-column:3;grid-row:1;align-self:center;font-size:.72rem;font-weight:700;letter-spacing:.03em;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.ap.good{color:#8df0b8;background:rgba(141,240,184,.14)}
+.ap.fair{color:#ffce73;background:rgba(255,206,115,.14)}
+.ap.poor{color:#ff8a7e;background:rgba(255,111,97,.14)}
+.aw{grid-column:2/4;grid-row:2;font-size:.8rem;color:var(--dim);margin-top:3px}
+.actnote{color:var(--faint);font-size:.78rem;margin-top:12px;padding-top:9px;border-top:1px solid var(--edge);line-height:1.5}
+.actnote b{color:var(--warm)}
 
 /* ---------- section titles ---------- */
 .h2{font-size:.78rem;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin:4px 6px 8px}
@@ -436,6 +450,32 @@ function warrow(dir,spd,sz=26){
                  :`<circle cx="12" cy="12" r="3.2" fill="${wcol(0)}"/>`;
   return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}">${a}</svg>`;
 }
+// wind value (in the active unit) -> mph, for activity thresholds
+const _MPHF={mph:1,kmh:0.6213712,kn:1.150779};
+const toMph=v=>ok(v)? v*(_MPHF[PREFS.windUnit]||1) : v;
+const ACTS=[{k:'leaf',e:'🍃',n:'Leaf blowing'},{k:'drone',e:'🚁',n:'Drone flying'},{k:'fish',e:'🎣',n:'Fishing'}];
+// status for an activity from mph (converted), from-direction, and gust mph
+function actStatus(k,mph,dir,gust){
+  if(!ok(mph)) return null;
+  if(k==='leaf'){
+    if(!ok(dir)) return {s:'fair',t:'direction unknown'};
+    const dd=Math.min(Math.abs(dir-90),360-Math.abs(dir-90)); // 0 = due east (pushes leaves west)
+    if(dd>65) return {s:'poor',t:`${dirName(dir)} wind — wrong way for the yard`};
+    if(mph<4)  return {s:'fair',t:`${dirName(dir)}, light — little help`};
+    if(mph<8)  return {s:'fair',t:`${dirName(dir)} breeze — some push west`};
+    return {s:'good',t:`${dirName(dir)} ${mph>=14?'strong':'solid'} — pushes leaves west`};
+  }
+  if(k==='drone'){
+    if(mph<=8  && (!ok(gust)||gust<=12)) return {s:'good',t:'calm enough to fly'};
+    if(mph<=13 && (!ok(gust)||gust<=18)) return {s:'fair',t:'flyable but breezy'};
+    return {s:'poor',t:'too windy/gusty to fly'};
+  }
+  // fishing: a little chop is good, dead calm just ok, too windy = skip
+  if(mph<4)   return {s:'fair',t:'nearly calm'};
+  if(mph<=13) return {s:'good',t:'nice ripple on the water'};
+  if(mph<=18) return {s:'fair',t:'getting choppy'};
+  return {s:'poor',t:'too rough'};
+}
 function renderWind(w){
   const el=$('#windPanel'); if(!el)return;
   const c=w.current, h=w.hourly, u=wU();
@@ -469,6 +509,30 @@ function renderWind(w){
          + `<div class="g">${ok(g)&&g>=sp(i)+3?'g'+rnd(g):''}</div></div>`;
     n++;
   }
+  // activity advisor: status now + best upcoming window from the hourly wind series
+  const curMph=toMph(cur), curGustMph=toMph(gust);
+  let acts='';
+  for(const a of ACTS){
+    const cs=actStatus(a.k,curMph,dir,curGustMph);
+    let bestGood=-1,bestFair=-1;
+    for(const i of idx){
+      const st=actStatus(a.k,toMph(sp(i)),h.wind_direction_10m[i],toMph(h.wind_gusts_10m[i]));
+      if(!st)continue;
+      if(st.s==='good'){bestGood=i;break;}
+      if(st.s==='fair'&&bestFair<0)bestFair=i;
+    }
+    let when;
+    if(cs&&cs.s==='good') when='✓ Good right now';
+    else if(bestGood>=0) when='Best around '+hourLbl(h.time[bestGood]*1000);
+    else if(cs&&cs.s==='fair') when='Fair right now';
+    else if(bestFair>=0) when='Fair around '+hourLbl(h.time[bestFair]*1000);
+    else when='Not a good day for it';
+    const s=cs?cs.s:'fair';
+    acts+=`<div class="act"><span class="ae">${a.e}</span>`
+        + `<span class="an">${a.n}<small>${cs?cs.t:''}</small></span>`
+        + `<span class="ap ${s}">${s.toUpperCase()}</span>`
+        + `<span class="aw">${when}</span></div>`;
+  }
   el.innerHTML=
     `<div id="windNow">
        <div id="wdial">${dial(calm?null:dir,cur)}</div>
@@ -476,7 +540,10 @@ function renderWind(w){
          <div id="windSub">${ok(gust)&&gust>cur?`Gusting to ${rnd(gust)} ${u}`:'No notable gusts'}</div></div>
        <div id="windSummary">${summary}</div>
      </div>
-     <div id="windHours">${strip}</div>`;
+     <div id="windHours">${strip}</div>
+     <div class="h2" style="margin:16px 2px 2px">Good for right now</div>
+     <div id="windActs">${acts}</div>
+     <div class="actnote">Leaf-blowing favors an <b>east wind</b> — it pushes leaves west, down behind the house toward the powerline pole and S. Shadescrest, away from the pool.</div>`;
 }
 
 /* ---------- NWS alerts (US) ---------- */
