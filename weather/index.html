@@ -76,6 +76,25 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 #windbox{display:flex;align-items:center;gap:12px}
 #dial svg{width:62px;height:62px;display:block}
 
+/* ---------- wind panel ---------- */
+#windPanel{padding:16px 16px 10px;margin-bottom:14px}
+#windNow{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#wdial svg{width:76px;height:76px;display:block}
+#windBig{font-size:1.6rem;font-weight:500}
+#windSub{color:var(--dim);font-size:.95rem;margin-top:2px}
+#windSummary{flex:1;min-width:230px;font-size:1rem;line-height:1.45;
+  background:rgba(127,212,255,.08);border:1px solid var(--edge);border-radius:12px;padding:11px 14px}
+#windSummary b{color:var(--accent);font-weight:600}
+#windHours{display:flex;gap:4px;overflow-x:auto;padding:14px 2px 2px;margin-top:12px;scrollbar-width:none;border-top:1px solid var(--edge)}
+#windHours::-webkit-scrollbar{display:none}
+.wh{flex:0 0 auto;width:58px;text-align:center;padding:4px 2px}
+.wh .t{font-size:.8rem;color:var(--dim)}
+.wh svg{margin:5px auto 3px;display:block}
+.wh .s{font-size:1.05rem;font-weight:500}
+.wh .s small{font-size:.7rem;color:var(--dim);font-weight:400}
+.wh .g{font-size:.72rem;color:var(--faint);min-height:1em;margin-top:1px}
+.wh.now .t{color:var(--accent);font-weight:600}
+
 /* ---------- section titles ---------- */
 .h2{font-size:.78rem;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin:4px 6px 8px}
 
@@ -210,6 +229,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
       <div class="card" id="daily"></div>
     </div>
   </div>
+
+  <div class="h2" style="margin-top:14px">Wind</div>
+  <div class="card" id="windPanel"></div>
 
   <div class="h2" style="margin-top:14px">Live radar</div>
   <div class="card" id="radarCard">
@@ -346,7 +368,7 @@ async function loadWeather(){
   const u=new URLSearchParams({
     latitude:LOC.lat.toFixed(3), longitude:LOC.lon.toFixed(3),
     current:'temperature_2m,relative_humidity_2m,apparent_temperature,dew_point_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover,pressure_msl,weather_code,is_day,visibility',
-    hourly:'temperature_2m,precipitation_probability,weather_code,is_day',
+    hourly:'temperature_2m,precipitation_probability,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m',
     daily:'weather_code,sunrise,sunset,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max',
     temperature_unit:PREFS.tempUnit, wind_speed_unit:PREFS.windUnit, precipitation_unit:'inch',
     timeformat:'unixtime', timezone:'auto', past_hours:'1', forecast_hours:'25', forecast_days:'10'
@@ -403,6 +425,58 @@ function render(w){
       ${pp>=5?`<span class="pp" style="grid-column:2;justify-self:center">${pp}%</span>`:''}</div>`;
   }
   $('#daily').innerHTML=dd;
+  renderWind(w);
+}
+
+/* ---------- wind panel: current + "when does it calm down" + hourly wind ---------- */
+// breezy / light cutoffs expressed in the active wind unit
+const windCut=()=>({mph:{breezy:12,light:6},kmh:{breezy:19,light:10},kn:{breezy:10,light:5}})[PREFS.windUnit]||{breezy:12,light:6};
+function warrow(dir,spd,sz=26){
+  const a=ok(dir)?`<g transform="rotate(${dir+180} 12 12)"><path d="M12 3l4 9h-3v9h-2v-9h-3z" fill="${wcol(spd||0)}"/></g>`
+                 :`<circle cx="12" cy="12" r="3.2" fill="${wcol(0)}"/>`;
+  return `<svg viewBox="0 0 24 24" width="${sz}" height="${sz}">${a}</svg>`;
+}
+function renderWind(w){
+  const el=$('#windPanel'); if(!el)return;
+  const c=w.current, h=w.hourly, u=wU();
+  if(!h||!h.wind_speed_10m){ el.innerHTML=''; return; }
+  const cur=c.wind_speed_10m, dir=c.wind_direction_10m, gust=c.wind_gusts_10m;
+  const T=windCut(), calm=!(cur>=.5), now=Date.now();
+  const sp=i=>h.wind_speed_10m[i];
+  const idx=[]; for(let i=0;i<h.time.length;i++){ if(h.time[i]*1000>=now-30*MIN) idx.push(i); }
+  // plain-language outlook
+  let summary='';
+  if(cur>=T.breezy){
+    let easeI=-1,lightI=-1;
+    for(const i of idx){ if(easeI<0&&sp(i)<T.breezy)easeI=i; if(lightI<0&&sp(i)<T.light){lightI=i;break;} }
+    summary=`<b>Breezy now.</b> `;
+    summary+= easeI>=0 ? `Eases below ${T.breezy} ${u} around <b>${hourLbl(h.time[easeI]*1000)}</b>`
+                       : `Staying breezy through the next day`;
+    summary+= lightI>=0 ? `, light (under ${T.light} ${u}) by <b>${hourLbl(h.time[lightI]*1000)}</b>.` : `.`;
+  } else {
+    let upI=-1; for(const i of idx){ if(sp(i)>=T.breezy){upI=i;break;} }
+    summary=`<b>Wind is light right now.</b> `;
+    summary+= upI>=0 ? `Picks up to ~${rnd(sp(upI))} ${u} around <b>${hourLbl(h.time[upI]*1000)}</b>.`
+                     : `Staying light for the next day.`;
+  }
+  // hourly wind strip (next ~16h)
+  let strip='',n=0;
+  for(const i of idx){ if(n>=16)break;
+    const t=h.time[i]*1000, isNow=Math.abs(t-now)<30*MIN, g=h.wind_gusts_10m[i];
+    strip+=`<div class="wh${isNow?' now':''}"><div class="t">${isNow?'Now':hourLbl(t)}</div>`
+         + warrow(h.wind_direction_10m[i],sp(i),26)
+         + `<div class="s">${rnd(sp(i))}</div>`
+         + `<div class="g">${ok(g)&&g>=sp(i)+3?'g'+rnd(g):''}</div></div>`;
+    n++;
+  }
+  el.innerHTML=
+    `<div id="windNow">
+       <div id="wdial">${dial(calm?null:dir,cur)}</div>
+       <div><div id="windBig">${calm?'Calm':`${dirName(dir)} ${rnd(cur)} <small style="font-size:.95rem;color:var(--dim)">${u}</small>`}</div>
+         <div id="windSub">${ok(gust)&&gust>cur?`Gusting to ${rnd(gust)} ${u}`:'No notable gusts'}</div></div>
+       <div id="windSummary">${summary}</div>
+     </div>
+     <div id="windHours">${strip}</div>`;
 }
 
 /* ---------- NWS alerts (US) ---------- */
