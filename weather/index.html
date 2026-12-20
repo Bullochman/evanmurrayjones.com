@@ -108,6 +108,17 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .aw{grid-column:2/4;grid-row:2;font-size:.8rem;color:var(--dim);margin-top:3px}
 .actnote{color:var(--faint);font-size:.78rem;margin-top:12px;padding-top:9px;border-top:1px solid var(--edge);line-height:1.5}
 .actnote b{color:var(--warm)}
+/* gulf small-boat panel */
+#gulfPanel{padding:16px}
+#gulfNow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#gulfBig{font-size:1.5rem;font-weight:500}
+#gulfDays{display:flex;gap:4px;overflow-x:auto;margin-top:12px;padding-top:10px;border-top:1px solid var(--edge);scrollbar-width:none}
+#gulfDays::-webkit-scrollbar{display:none}
+.gd{flex:0 0 auto;width:92px;text-align:center;padding:4px 2px}
+.gdn{display:block;font-size:.82rem;color:var(--dim)}
+.gdot{display:inline-block;width:12px;height:12px;border-radius:50%;margin:7px auto 5px}
+.gdot.good{background:#8df0b8}.gdot.fair{background:#ffce73}.gdot.poor{background:#ff8a7e}
+.gv{display:block;font-size:.8rem}
 
 /* ---------- section titles ---------- */
 .h2{font-size:.78rem;color:var(--dim);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin:4px 6px 8px}
@@ -246,6 +257,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 
   <div class="h2" style="margin-top:14px">Wind</div>
   <div class="card" id="windPanel"></div>
+
+  <div class="h2" style="margin-top:14px">Gulf — run the 15-footer? 🛥️</div>
+  <div class="card" id="gulfPanel"><div style="color:var(--dim);padding:6px 2px">Loading gulf forecast…</div></div>
 
   <div class="h2" style="margin-top:14px">Live radar</div>
   <div class="card" id="radarCard">
@@ -546,6 +560,57 @@ function renderWind(w){
      <div class="actnote">Leaf-blowing favors an <b>east wind</b> — it pushes leaves west, down behind the house toward the powerline pole and S. Shadescrest, away from the pool.</div>`;
 }
 
+/* ---------- Gulf small-boat panel (Bama Saltwater, ~15-ft bay boat) ---------- */
+const GULF={name:'Gulf Shores / Orange Beach',lat:30.23,lon:-87.70};
+function gulfRate(waveFt,windMph){
+  if(!ok(waveFt)||!ok(windMph)) return {s:'fair',t:'partial data'};
+  if(waveFt<2   && windMph<12) return {s:'good',t:'calm seas — good day to run'};
+  if(waveFt<3.5 && windMph<18) return {s:'fair',t:'some chop — doable, pick your window'};
+  return {s:'poor',t:'too rough for a 15-footer'};
+}
+async function loadGulf(){
+  const el=$('#gulfPanel'); if(!el)return;
+  try{
+    const mp=new URLSearchParams({latitude:GULF.lat,longitude:GULF.lon,
+      current:'wave_height,wave_period', daily:'wave_height_max', timezone:'auto', forecast_days:'7'});
+    const wp=new URLSearchParams({latitude:GULF.lat,longitude:GULF.lon,
+      current:'wind_speed_10m,wind_direction_10m,wind_gusts_10m', daily:'wind_speed_10m_max',
+      wind_speed_unit:PREFS.windUnit, timezone:'auto', forecast_days:'7'});
+    const [m,wx]=await Promise.all([
+      get('https://marine-api.open-meteo.com/v1/marine?'+mp),
+      get('https://api.open-meteo.com/v1/forecast?'+wp)
+    ]);
+    renderGulf(m,wx);
+  }catch(e){ el.innerHTML='<div style="color:var(--dim);padding:6px 2px">Gulf marine forecast unavailable right now.</div>'; }
+}
+function renderGulf(m,wx){
+  const el=$('#gulfPanel'); if(!el)return;
+  const ft=v=>ok(v)?v*3.28084:v, u=wU();
+  const cwave=ft(m.current.wave_height), cper=m.current.wave_period;
+  const cwind=wx.current.wind_speed_10m, cdir=wx.current.wind_direction_10m;
+  const cr=gulfRate(cwave,toMph(cwind));
+  const md=m.daily, wd=wx.daily, days=Math.min(md.time.length,wd.time.length);
+  let rows='',nextGood=-1;
+  for(let i=0;i<days;i++){
+    const wv=ft(md.wave_height_max[i]), wn=wd.wind_speed_10m_max[i], r=gulfRate(wv,toMph(wn));
+    if(r.s==='good'&&nextGood<0)nextGood=i;
+    const dn=i===0?'Today':new Date(md.time[i]+'T12:00').toLocaleDateString([],{weekday:'short'});
+    rows+=`<div class="gd"><span class="gdn">${dn}</span><span class="gdot ${r.s}"></span><span class="gv">${ok(wv)?wv.toFixed(1):'–'} ft · ${rnd(wn)} ${u}</span></div>`;
+  }
+  const when = cr.s==='good' ? '✓ Good right now'
+    : nextGood>=0 ? ('Best day: '+(nextGood===0?'today':new Date(md.time[nextGood]+'T12:00').toLocaleDateString([],{weekday:'long'})))
+    : 'No clean day in the next week';
+  el.innerHTML=
+    `<div id="gulfNow">
+       <div><div id="gulfBig">${ok(cwave)?cwave.toFixed(1):'–'} ft seas <small style="color:var(--dim);font-size:.9rem">· ${rnd(cper)}s · ${dirName(cdir)} ${rnd(cwind)} ${u}</small></div>
+         <div style="color:var(--dim);font-size:.9rem;margin-top:2px">${cr.t}</div></div>
+       <span class="ap ${cr.s}" style="align-self:center">${cr.s.toUpperCase()}</span>
+     </div>
+     <div style="font-size:.9rem;color:var(--accent);margin:8px 2px 2px;font-weight:600">${when}</div>
+     <div id="gulfDays">${rows}</div>
+     <div class="actnote">${GULF.name} nearshore — tuned for a ~15-ft bay boat (good under ~2 ft &amp; 12 ${u}, rough over ~3.5 ft or 18 ${u}). Marine data: Open-Meteo.</div>`;
+}
+
 /* ---------- NWS alerts (US) ---------- */
 async function loadAlerts(){
   const box=$('#alerts');
@@ -739,7 +804,7 @@ if('IntersectionObserver' in window){
 }
 
 /* auto-refresh + wake */
-setInterval(()=>{ if(!document.hidden) refresh(); }, 5*MIN);
+setInterval(()=>{ if(!document.hidden){ refresh(); loadGulf(); } }, 5*MIN);
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && CUR && Date.now()-CUR.current.time*1000>4*MIN) refresh(); });
 
 /* ===== Storm mode: NWS warnings+motion, Doppler velocity (rotation), hi-res reflectivity, SPC outlook =====
@@ -837,6 +902,7 @@ function initStormUI(){
 $('#placeName').textContent=LOC.name;
 renderChips();
 refresh();
+loadGulf();
 updateRadarMeta(); setInterval(updateRadarMeta,1000); // tick the latency clock every second
 if(PREFS.geoOnOpen==='yes' && navigator.geolocation){ useGeo(); }
 })();
