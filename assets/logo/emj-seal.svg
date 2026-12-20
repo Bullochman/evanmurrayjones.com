@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Evan Murray Jones">
+  <circle cx="60" cy="60" r="55" fill="none" stroke="#c6442a" stroke-width="2.5"/>
+  <circle cx="60" cy="60" r="47" fill="none" stroke="#1a1a18" stroke-width="1" opacity="0.22"/>
+  <text x="60" y="70" text-anchor="middle" font-family="Georgia,'Times New Roman',serif" font-size="33" font-weight="600" fill="#1a1a18" letter-spacing="1">EMJ</text>
+  <text x="60" y="92" text-anchor="middle" font-family="Georgia,serif" font-size="7.5" fill="#c6442a" letter-spacing="2.5">· EVAN MURRAY JONES ·</text>
+</svg>
