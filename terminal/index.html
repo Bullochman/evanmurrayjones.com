@@ -83,7 +83,17 @@
      API_BASE empty => DEMO (safe public preview, no backend).
      Set it to the relay's tunnel URL to go live; the device-code sign-in +
      per-session cards + hands-free assistant all activate automatically. */
-  var API_BASE = '';
+  /* Relay URL is NOT stored in this public page. Provide it once per device via
+     ?relay=<url> (saved to localStorage); thereafter the car remembers it. No
+     backend address ever lives in the repo, and swapping tunnels = a fresh link. */
+  var API_BASE = (function(){
+    try{
+      var u = new URLSearchParams(location.search).get('relay');
+      if(u){ localStorage.setItem('emjterm.relay', u);
+             history.replaceState(null,'',location.pathname); }
+      return localStorage.getItem('emjterm.relay') || '';
+    }catch(e){ return ''; }
+  })();
   var DEMO = !API_BASE;
 
   var root=document.getElementById('root');
