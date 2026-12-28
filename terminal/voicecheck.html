@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Tesla Voice Check — EMJ Terminal</title>
+<meta name="robots" content="noindex" />
+<style>
+  :root{
+    --bg:#15140f; --surface:#211f19; --surface2:#2b2920; --text:#f3f1ea;
+    --soft:#c3c0b5; --faint:#8d8a7e; --border:#322f27;
+    --accent:#e8714f; --ok:#57c77a; --bad:#e8714f; --warn:#e0b150;
+    --serif:"Iowan Old Style",Palatino,Georgia,serif;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    -webkit-text-size-adjust:100%;line-height:1.5}
+  .wrap{max-width:760px;margin:0 auto;padding:22px 18px 60px}
+  h1{font-family:var(--serif);font-size:30px;margin:.2em 0 .1em}
+  .sub{color:var(--faint);font-size:15px;margin:0 0 22px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    padding:18px;margin:0 0 16px}
+  .mic{display:block;width:100%;border:0;border-radius:18px;background:var(--accent);
+    color:#1a120e;font-size:24px;font-weight:700;padding:28px 20px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;touch-action:manipulation}
+  .mic:active{filter:brightness(.9)}
+  .mic.listening{background:var(--warn);animation:pulse 1.1s ease-in-out infinite}
+  @keyframes pulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+  .transcript{min-height:88px;background:var(--surface2);border:1px solid var(--border);
+    border-radius:12px;padding:14px;margin-top:14px;font-size:20px;white-space:pre-wrap;
+    word-break:break-word}
+  .transcript .interim{color:var(--faint)}
+  .btn{display:inline-block;border:1px solid var(--border);background:var(--surface2);
+    color:var(--text);border-radius:12px;padding:16px 18px;font-size:17px;font-weight:600;
+    cursor:pointer;margin:6px 6px 0 0;touch-action:manipulation}
+  .btn:active{filter:brightness(1.2)}
+  h2{font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);
+    margin:0 0 10px}
+  .row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;
+    border-bottom:1px solid var(--border);font-size:16px}
+  .row:last-child{border-bottom:0}
+  .row .k{color:var(--soft)}
+  .pill{font-weight:700;font-size:14px;padding:3px 10px;border-radius:999px;white-space:nowrap}
+  .pill.ok{background:rgba(87,199,122,.18);color:var(--ok)}
+  .pill.bad{background:rgba(232,113,79,.2);color:var(--bad)}
+  .pill.warn{background:rgba(224,177,80,.18);color:var(--warn)}
+  .pill.na{background:var(--surface2);color:var(--faint)}
+  pre.ua{white-space:pre-wrap;word-break:break-word;background:var(--surface2);
+    border:1px solid var(--border);border-radius:10px;padding:12px;color:var(--soft);
+    font-size:13px;margin:10px 0 0}
+  .verdict{font-size:18px;font-weight:700;padding:14px;border-radius:12px;margin-top:4px}
+  .verdict.ok{background:rgba(87,199,122,.15);color:var(--ok)}
+  .verdict.bad{background:rgba(232,113,79,.15);color:var(--bad)}
+  .verdict.warn{background:rgba(224,177,80,.15);color:var(--warn)}
+  audio{width:100%;margin-top:12px}
+  .hint{color:var(--faint);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tesla Voice Check</h1>
+  <p class="sub">Does this browser let us do hands-free voice input? Tap the button, say a sentence. One page, no login, controls nothing.</p>
+
+  <div class="card">
+    <button id="mic" class="mic">🎙️ Tap &amp; speak</button>
+    <div id="transcript" class="transcript"><span class="faint" style="color:var(--faint)">Transcript will appear here…</span></div>
+    <div id="verdict" class="verdict warn" style="margin-top:14px">Waiting for a test…</div>
+  </div>
+
+  <div class="card">
+    <h2>Capability report</h2>
+    <div id="caps"></div>
+    <div style="margin-top:12px">
+      <button id="micTest" class="btn">🎤 Test mic permission (record 3s)</button>
+    </div>
+    <audio id="playback" controls hidden></audio>
+    <p class="hint">If Web Speech is dead but the 3-second recording plays back, we use the fallback: capture audio in-page, send to our server for transcription.</p>
+  </div>
+
+  <div class="card">
+    <h2>Browser</h2>
+    <pre class="ua" id="ua"></pre>
+    <p class="hint">Screenshot this page from the Tesla and send it — the pills tell us exactly what to build.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var caps = document.getElementById('caps');
+  function row(k, state, note){
+    var cls = state===true?'ok':state===false?'bad':state==='warn'?'warn':'na';
+    var label = state===true?'YES':state===false?'NO':state==='warn'?'MAYBE':'—';
+    var d=document.createElement('div'); d.className='row';
+    d.innerHTML='<span class="k">'+k+(note?' <span style="color:var(--faint);font-weight:400">· '+note+'</span>':'')+'</span><span class="pill '+cls+'">'+label+'</span>';
+    caps.appendChild(d);
+  }
+  var hasSR = !!SR;
+  var hasMedia = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  var hasRec = (typeof window.MediaRecorder !== 'undefined');
+  var secure = window.isSecureContext;
+  row('Web Speech API (webkitSpeechRecognition)', hasSR);
+  row('Microphone access (getUserMedia)', hasMedia);
+  row('In-page recording (MediaRecorder)', hasRec);
+  row('Secure context (https)', secure, secure?'':'mic needs https');
+
+  document.getElementById('ua').textContent =
+    'userAgent:\n' + navigator.userAgent +
+    '\n\nvendor: ' + (navigator.vendor||'—') +
+    '\nplatform: ' + (navigator.platform||'—') +
+    '\nlanguages: ' + ((navigator.languages||[]).join(', ')||'—');
+
+  var tEl = document.getElementById('transcript');
+  var vEl = document.getElementById('verdict');
+  var mic = document.getElementById('mic');
+  function verdict(cls,msg){ vEl.className='verdict '+cls; vEl.textContent=msg; }
+
+  if(!hasSR){
+    verdict('warn','Web Speech API is NOT available here. We\u2019ll use the record-and-transcribe fallback — tap “Test mic permission” below to confirm the mic works.');
+    mic.textContent='🎙️ Web Speech unavailable';
+    mic.disabled = true; mic.style.opacity=.6;
+  } else {
+    var rec = new SR();
+    rec.continuous = false; rec.interimResults = true; rec.lang = 'en-US';
+    var listening=false, finalText='';
+    rec.onstart=function(){ listening=true; mic.classList.add('listening'); mic.textContent='● Listening… tap to stop'; };
+    rec.onerror=function(e){ verdict('bad','Speech error: '+(e.error||'unknown')+'. If it says “not-allowed”, grant mic permission and retry. If “service-not-allowed” or nothing works, we fall back to record-and-transcribe.'); };
+    rec.onend=function(){ listening=false; mic.classList.remove('listening'); mic.textContent='🎙️ Tap & speak'; };
+    rec.onresult=function(ev){
+      var interim='';
+      for(var i=ev.resultIndex;i<ev.results.length;i++){
+        var r=ev.results[i];
+        if(r.isFinal){ finalText += r[0].transcript+' '; }
+        else interim += r[0].transcript;
+      }
+      tEl.innerHTML = '<span>'+finalText.replace(/</g,'&lt;')+'</span><span class="interim">'+interim.replace(/</g,'&lt;')+'</span>';
+      if(finalText.trim()) verdict('ok','✅ Voice works in this browser. Heard: “'+finalText.trim().replace(/</g,'&lt;')+'”. We can build the full terminal on Web Speech.');
+    };
+    mic.addEventListener('click',function(){
+      if(listening){ rec.stop(); return; }
+      finalText=''; tEl.textContent='…'; try{ rec.start(); }catch(e){ verdict('bad','Could not start: '+e.message); }
+    });
+  }
+
+  // Mic permission / recording fallback probe
+  var micTest=document.getElementById('micTest');
+  var playback=document.getElementById('playback');
+  micTest.addEventListener('click',function(){
+    if(!hasMedia){ verdict('bad','getUserMedia not available — this browser can\u2019t reach the mic at all.'); return; }
+    micTest.textContent='🎤 Requesting mic…';
+    navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
+      var chunks=[]; var mr;
+      try{ mr=new MediaRecorder(stream); }catch(e){
+        micTest.textContent='🎤 Mic OK, but MediaRecorder failed';
+        verdict('warn','Mic permission granted, but in-page recording isn\u2019t supported. Phone-as-microphone would be the fallback.');
+        stream.getTracks().forEach(function(t){t.stop()}); return;
+      }
+      mr.ondataavailable=function(e){ if(e.data.size) chunks.push(e.data); };
+      mr.onstop=function(){
+        var blob=new Blob(chunks,{type:chunks[0]?chunks[0].type:'audio/webm'});
+        playback.src=URL.createObjectURL(blob); playback.hidden=false;
+        micTest.textContent='✅ Recorded '+(blob.size>0?Math.round(blob.size/1024)+' KB':'0 KB');
+        if(blob.size>0) verdict('ok','✅ Mic + in-page recording work. Even without Web Speech, the record-and-transcribe fallback is viable.');
+        stream.getTracks().forEach(function(t){t.stop()});
+      };
+      mr.start(); micTest.textContent='● Recording 3s…';
+      setTimeout(function(){ try{mr.stop()}catch(e){} },3000);
+    }).catch(function(err){
+      micTest.textContent='🎤 Mic denied';
+      verdict('bad','Mic permission denied or unavailable: '+err.name+'. Grant microphone for evanmurrayjones.com in the Tesla browser and retry.');
+    });
+  });
+})();
+</script>
+</body>
+</html>
