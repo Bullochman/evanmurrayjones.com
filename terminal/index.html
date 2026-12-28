@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Terminal — Evan Murray Jones</title>
+<meta name="robots" content="noindex" />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='44' fill='none' stroke='%23e8714f' stroke-width='7'/><text x='50' y='67' text-anchor='middle' font-family='Georgia,serif' font-size='39' font-weight='700' fill='%23e8714f'>EMJ</text></svg>" />
+<style>
+  :root{
+    --bg:#15140f; --surface:#211f19; --surface2:#2b2920; --term:#0e0d0a;
+    --text:#f3f1ea; --soft:#c3c0b5; --faint:#8d8a7e; --border:#322f27;
+    --accent:#e8714f; --ok:#57c77a; --busy:#e0b150; --bad:#e8714f;
+    --serif:"Iowan Old Style",Palatino,Georgia,serif;
+    --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
+    -webkit-text-size-adjust:100%;line-height:1.5}
+  .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;
+    padding:14px 18px;background:rgba(21,20,15,.92);backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--border)}
+  .seal{width:34px;height:34px;flex:0 0 auto}
+  .title{font-family:var(--serif);font-size:22px;font-weight:700}
+  .conn{margin-left:auto;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;
+    background:rgba(224,177,80,.16);color:var(--busy);white-space:nowrap}
+  .refresh{border:1px solid var(--border);background:var(--surface2);color:var(--text);
+    border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer;
+    touch-action:manipulation}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 70px}
+  .banner{background:rgba(224,177,80,.12);border:1px solid rgba(224,177,80,.4);color:#f0d9a6;
+    border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
+    margin:0 0 14px;overflow:hidden}
+  .head{display:flex;align-items:center;gap:12px;padding:16px 16px;cursor:pointer;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto;background:var(--faint)}
+  .dot.idle{background:var(--ok)} .dot.busy{background:var(--busy);
+    animation:pulse 1.2s ease-in-out infinite} .dot.shell{background:var(--accent)}
+  .dot.offline{background:var(--faint)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+  .name{font-size:18px;font-weight:700;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .state{font-size:13px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
+  .chev{width:22px;height:22px;flex:0 0 auto;transition:transform .18s;color:var(--faint)}
+  .card.collapsed .chev{transform:rotate(-90deg)}
+  .body{padding:0 16px 16px}
+  .card.collapsed .body{display:none}
+
+  .term{background:var(--term);border:1px solid var(--border);border-radius:10px;
+    font-family:var(--mono);font-size:14px;line-height:1.45;color:#d7d3c6;
+    padding:12px;height:230px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
+    -webkit-overflow-scrolling:touch}
+  .term .u{color:var(--accent)} .term .ok{color:var(--ok)} .term .dim{color:var(--faint)}
+
+  .inputrow{display:flex;gap:10px;margin-top:12px;align-items:flex-end}
+  .promptbox{flex:1 1 auto;min-height:56px;max-height:160px;resize:none;background:var(--surface2);
+    color:var(--text);border:1px solid var(--border);border-radius:14px;padding:14px;
+    font-size:18px;font-family:var(--font);line-height:1.4}
+  .mic,.send{border:0;border-radius:14px;font-size:22px;font-weight:800;cursor:pointer;
+    touch-action:manipulation;padding:0 18px;height:56px;flex:0 0 auto}
+  .mic{background:var(--surface2);color:var(--text);border:1px solid var(--border);min-width:60px}
+  .mic.rec{background:var(--busy);color:#1a120e;animation:pulse 1.1s ease-in-out infinite}
+  .send{background:var(--accent);color:#1a120e;min-width:84px}
+  .send:active,.mic:active{filter:brightness(.9)}
+  .mini{font-size:13px;color:var(--faint);margin-top:8px;min-height:18px}
+</style>
+</head>
+<body>
+  <div class="topbar">
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" stroke-width="5"/>
+      <text x="50" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="var(--accent)">EMJ</text>
+    </svg>
+    <span class="title">Terminal</span>
+    <span class="conn" id="conn">Preview · sign-in coming</span>
+    <button class="refresh" id="refresh">↻</button>
+  </div>
+
+  <div class="wrap">
+    <div class="banner" id="banner">
+      <b>Preview.</b> This is the real layout with sample projects. It is not connected to your live sessions yet — that needs the device-code sign-in + relay backend. Voice capture below works now; it’ll transcribe and send once the backend is live.
+    </div>
+    <div id="list"></div>
+  </div>
+
+<script>
+(function(){
+  /* ========= DATA SOURCE ==========================================
+     DEMO mode uses placeholder projects (real names are sensitive and
+     never belong in this public page). When the signed-in relay exists,
+     set DEMO=false and implement fetchSessions/fetchTail/sendPrompt to
+     call it — the UI below doesn't change. */
+  var DEMO = true;
+  var API = ''; // relay base URL, set when backend exists
+
+  var DEMO_SESSIONS = [
+    { id:'p1', name:'Project One', kind:'interactive', state:'busy',
+      tail:[['dim','$ running tests…'],['','  PASS  src/auth.test.ts'],['','  PASS  src/relay.test.ts'],['ok','✔ 2 suites passed'],['u','> '] ] },
+    { id:'p2', name:'Project Two', kind:'interactive', state:'idle',
+      tail:[['dim','$ git status'],['','On branch main'],['','nothing to commit, working tree clean'],['u','> '] ] },
+    { id:'p3', name:'Project Three', kind:'interactive', state:'idle',
+      tail:[['dim','Last prompt: “summarize today’s changes”'],['','Done — 3 files updated, pushed to origin.'],['u','> '] ] },
+    { id:'p4', name:'Project Four', kind:'shell', state:'shell',
+      tail:[['dim','evan@mac ~/claudecode/project-four %'],['u','> '] ] }
+  ];
+
+  function fetchSessions(){
+    if(DEMO) return Promise.resolve(DEMO_SESSIONS);
+    return fetch(API+'/sessions',{credentials:'include'}).then(function(r){return r.json();});
+  }
+  function fetchTail(id){
+    if(DEMO){ var s=DEMO_SESSIONS.filter(function(x){return x.id===id;})[0]; return Promise.resolve(s?s.tail:[]); }
+    return fetch(API+'/sessions/'+encodeURIComponent(id)+'/tail',{credentials:'include'}).then(function(r){return r.json();});
+  }
+  function sendPrompt(id,text){
+    if(DEMO) return Promise.resolve({ok:true,demo:true});
+    return fetch(API+'/sessions/'+encodeURIComponent(id)+'/prompt',{method:'POST',
+      credentials:'include',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:text})}).then(function(r){return r.json();});
+  }
+
+  /* ========= COLLAPSE MEMORY ========= */
+  function collapsed(id){ try{ return localStorage.getItem('emjterm.collapsed.'+id)==='1'; }catch(e){ return false; } }
+  function setCollapsed(id,v){ try{ localStorage.setItem('emjterm.collapsed.'+id, v?'1':'0'); }catch(e){} }
+
+  /* ========= RENDER ========= */
+  var list=document.getElementById('list');
+  function renderTail(el,lines){
+    el.innerHTML='';
+    lines.forEach(function(l){ var span=document.createElement('span'); if(l[0]) span.className=l[0];
+      span.textContent=l[1]+'\n'; el.appendChild(span); });
+    el.scrollTop=el.scrollHeight;
+  }
+
+  function card(s){
+    var c=document.createElement('div'); c.className='card'+(collapsed(s.id)?' collapsed':'');
+    var head=document.createElement('div'); head.className='head';
+    head.innerHTML=
+      '<span class="dot '+s.state+'"></span>'+
+      '<span class="name"></span>'+
+      '<span class="state">'+s.state+'</span>'+
+      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
+    head.querySelector('.name').textContent=s.name;
+
+    var body=document.createElement('div'); body.className='body';
+    var term=document.createElement('div'); term.className='term';
+    var inputrow=document.createElement('div'); inputrow.className='inputrow';
+    var mic=document.createElement('button'); mic.className='mic'; mic.textContent='🎙️';
+    var box=document.createElement('textarea'); box.className='promptbox'; box.rows=1;
+    box.placeholder='Type a prompt… or tap 🎙️ to talk';
+    var send=document.createElement('button'); send.className='send'; send.textContent='Send';
+    var mini=document.createElement('div'); mini.className='mini';
+    inputrow.appendChild(mic); inputrow.appendChild(box); inputrow.appendChild(send);
+    body.appendChild(term); body.appendChild(inputrow); body.appendChild(mini);
+    c.appendChild(head); c.appendChild(body);
+
+    fetchTail(s.id).then(function(lines){ renderTail(term,lines); });
+
+    head.addEventListener('click',function(){ c.classList.toggle('collapsed'); setCollapsed(s.id,c.classList.contains('collapsed')); });
+
+    function doSend(){
+      var t=box.value.trim(); if(!t) return;
+      var sp=document.createElement('span'); sp.className='u'; sp.textContent='> '+t+'\n'; term.appendChild(sp); term.scrollTop=term.scrollHeight;
+      box.value=''; box.style.height='';
+      sendPrompt(s.id,t).then(function(r){
+        mini.textContent = r&&r.demo ? 'Preview: prompt not sent (no live connection yet).' : 'Sent.';
+        setTimeout(function(){mini.textContent='';},2500);
+      });
+    }
+    send.addEventListener('click',doSend);
+    box.addEventListener('input',function(){ box.style.height='auto'; box.style.height=Math.min(box.scrollHeight,160)+'px'; });
+
+    /* ----- tap-to-toggle voice capture (record-and-transcribe path) ----- */
+    var stream=null,mr=null,chunks=[],recording=false;
+    mic.addEventListener('click',function(){
+      if(recording){ try{ if(mr&&mr.state!=='inactive') mr.stop(); }catch(e){} return; }
+      if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){
+        mini.textContent='Mic not available in this browser.'; return; }
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
+        stream=st; chunks=[]; mr=new MediaRecorder(stream);
+        mr.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
+        mr.onstop=function(){
+          var blob=new Blob(chunks,{type:(chunks[0]&&chunks[0].type)||'audio/webm'});
+          recording=false; mic.classList.remove('rec'); mic.textContent='🎙️';
+          if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;}
+          if(DEMO){ mini.textContent='Captured '+Math.round(blob.size/1024)+' KB. Transcription wires in after sign-in.'; return; }
+          mini.textContent='Transcribing…';
+          var fd=new FormData(); fd.append('audio',blob,'clip.webm');
+          fetch(API+'/transcribe',{method:'POST',credentials:'include',body:fd})
+            .then(function(r){return r.json();})
+            .then(function(j){ box.value=(box.value?box.value+' ':'')+(j.text||''); box.focus(); mini.textContent=''; box.dispatchEvent(new Event('input')); })
+            .catch(function(){ mini.textContent='Transcription failed.'; });
+        };
+        mr.start(); recording=true; mic.classList.add('rec'); mic.textContent='●';
+        mini.textContent='Listening… tap 🎙️ again to stop.';
+      }).catch(function(err){ mini.textContent='Mic blocked: '+err.name+'. Grant mic permission and retry.'; });
+    });
+
+    return c;
+  }
+
+  function load(){
+    fetchSessions().then(function(sessions){
+      list.innerHTML='';
+      if(!sessions.length){ list.innerHTML='<div class="banner">No open sessions.</div>'; return; }
+      sessions.forEach(function(s){ list.appendChild(card(s)); });
+      document.getElementById('conn').textContent = DEMO ? 'Preview · sign-in coming' : (sessions.length+' sessions');
+    });
+  }
+  document.getElementById('refresh').addEventListener('click',load);
+  load();
+})();
+</script>
+</body>
+</html>
