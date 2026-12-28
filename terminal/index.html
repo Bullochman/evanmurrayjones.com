@@ -43,6 +43,16 @@
   .chev{width:22px;height:22px;flex:0 0 auto;transition:transform .18s;color:var(--faint)}
   .card.collapsed .chev{transform:rotate(-90deg)}
   .body{padding:0 16px 16px}.card.collapsed .body{display:none}
+  .maxbtn{width:34px;height:34px;flex:0 0 auto;border:1px solid var(--border);background:var(--surface2);color:var(--soft);border-radius:9px;font-size:17px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+
+  /* maximize: one project fills the whole browser — title top, terminal fills, prompt pinned bottom */
+  body.focusmode{overflow:hidden}
+  .card.max{position:fixed;inset:0;z-index:60;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;background:var(--bg)}
+  .card.max .head{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);padding:16px 18px;cursor:default}
+  .card.max .head .chev{display:none}
+  .card.max .body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:14px 16px}
+  .card.max .term{flex:1 1 auto;height:auto;min-height:0;font-size:18px}
+  .card.max .inputrow{position:sticky;bottom:0;background:var(--bg);padding:12px 0 6px;margin-top:10px}
 
   .term{background:var(--term);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:17px;line-height:1.5;color:#d7d3c6;padding:16px;height:72vh;min-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-overflow-scrolling:touch}
   .term .u{color:var(--accent)} .term .ok{color:var(--ok)} .term .dim{color:var(--faint)}
@@ -164,9 +174,19 @@
     var c=document.createElement('div');c.className='card'+(collapsed(s.id)?' collapsed':'');
     var head=document.createElement('div');head.className='head';
     head.innerHTML='<span class="dot '+s.state+'"></span><span class="name"></span><span class="state">'+s.state+'</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
-    head.querySelector('.name').textContent=s.name;
+    head.querySelector('.name').textContent=s.label||s.name;
     var body=document.createElement('div');body.className='body';
     var term=document.createElement('div');term.className='term';term.textContent='loading…';
+
+    // maximize: fill the whole browser with this one project
+    var maxbtn=document.createElement('button');maxbtn.className='maxbtn';maxbtn.textContent='⤢';maxbtn.setAttribute('aria-label','Maximize');
+    head.insertBefore(maxbtn, head.querySelector('.chev'));
+    maxbtn.addEventListener('click',function(e){ e.stopPropagation();
+      var on=c.classList.toggle('max'); document.body.classList.toggle('focusmode',on);
+      if(on){ c.classList.remove('collapsed'); setCollapsed(s.id,false); maxbtn.textContent='✕';
+        setTimeout(function(){term.scrollTop=term.scrollHeight;},40); }
+      else { maxbtn.textContent='⤢'; }
+    });
 
     // assistant panel
     var asstoggle=document.createElement('button');asstoggle.className='asstoggle';asstoggle.textContent='🗣️ Hands-free assistant';
@@ -189,7 +209,7 @@
 
     function refreshTail(){ getTail(s.id).then(function(t){term.textContent=t;term.scrollTop=term.scrollHeight;}); }
     refreshTail();
-    head.addEventListener('click',function(){c.classList.toggle('collapsed');setCollapsed(s.id,c.classList.contains('collapsed'));});
+    head.addEventListener('click',function(){if(c.classList.contains('max'))return;c.classList.toggle('collapsed');setCollapsed(s.id,c.classList.contains('collapsed'));});
 
     function pushTerm(t){var sp=document.createElement('span');sp.className='u';sp.textContent='> '+t+'\n';term.appendChild(sp);term.scrollTop=term.scrollHeight;}
     function doSend(text){ if(!text.trim())return; pushTerm(text); box.value='';box.style.height='';
@@ -252,6 +272,10 @@
         connEl.className='conn demo';connEl.textContent='Preview'; }
       else { connEl.className='conn live';connEl.textContent=sessions.length+' live'; }
       if(!sessions.length){root.innerHTML+='<div class="banner">No open sessions.</div>';return;}
+      // number duplicate project names so two sessions in the same folder are distinguishable
+      var counts={}; sessions.forEach(function(s){counts[s.name]=(counts[s.name]||0)+1;});
+      var seen={};
+      sessions.forEach(function(s){ if(counts[s.name]>1){ seen[s.name]=(seen[s.name]||0)+1; s.label=s.name+' · '+seen[s.name]; } });
       sessions.forEach(function(s){root.appendChild(card(s));});
     });
   }
