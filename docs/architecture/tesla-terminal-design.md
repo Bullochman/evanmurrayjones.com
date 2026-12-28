@@ -34,6 +34,20 @@ So the feature is really **three parts**, only the first of which lives on the s
 - **Auth = A** — device-code pairing + long-lived signed cookie. NOT a username/password form (he never types in the car): Tesla shows a code → he approves once from Mac/phone → cookie persists.
 - The live `/terminal/voicecheck.html` probe needs **no login** — it controls nothing; he can open it directly to test voice.
 
+## CONVERSATIONAL ASSISTANT MODE (Evan, 2026-12-28) — the real goal
+Evan wants more than dictation: a **hands-free voice assistant inside /terminal, Watson-Mobile style**. He talks → it discusses the project with him → it helps **formulate the prompt** → reads back what it will send → he says "yep, go ahead" → it submits to the chosen session → confirms out loud. Eyes-free, voice-only. He specifically wants the **web** version (his native iOS/Mac Watson apps feel worse).
+
+**Loop (all through the authenticated relay backend):**
+1. **Listen** — MediaRecorder captures (proven on Tesla).
+2. **Transcribe** — OpenAI Whisper (server-side key).
+3. **Converse** — Claude (ANTHROPIC_API_KEY, server-side), given the selected session's recent terminal text + the running conversation, discusses and drafts/refines a prompt. ("Any AI agent work: read MaKayla's docs first" — mirror the Watson conversational pattern.)
+4. **Talk back** — native `speechSynthesis` if the Tesla supports it (probe added to voicecheck.html — "Tap to hear it talk back"), else **OpenAI TTS → audio element** (playback already proven on Tesla). So talk-back works regardless.
+5. **Confirm & submit** — assistant proposes; on a verbal "go ahead / yep / submit" it calls sendPrompt(session, text); confirms out loud. A spoken read-back before submit is the guard against a misheard prompt (not a safety gate — his hands-free, can't easily undo a wrong send).
+
+**UI:** an "Assistant" toggle on each project card (or a global assistant bar) layered over the existing manual prompt box. Manual typing/dictation stays as the fallback.
+
+**Prove-first:** TTS probe shipped. Native-vs-server TTS is nice-to-know, NOT blocking (server fallback is known-good). The conversational layer is part of the backend build, not the static page (Claude/Whisper/TTS keys all stay server-side).
+
 ## DECISION 1 — Transport
 - **A. Ride the existing Remote Control relay.** His sessions already relay prompts between machines (that infra is literally delivering these messages). If it exposes an authenticated cloud endpoint, /terminal rides it — least new code, reuses a trusted path. **Recommended** — pending a look at what Remote Control actually exposes.
 - **B. New tiny relay** on his Lightsail box (he already runs one) behind a Cloudflare tunnel; Mac agent connects out, Tesla connects in. More control, more to build/secure.

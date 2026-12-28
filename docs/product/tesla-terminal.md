@@ -17,6 +17,9 @@ Relayed (via the Tucker Family Foundation session) while Evan drove to Asheville
 - Tesla browser = old Chromium, touchscreen, often LTE. Big touch targets, plain text, minimal JS, no heavy xterm.js.
 - Host is **static GitHub Pages** — the page cannot itself be the server; needs a relay + auth backend.
 
+## Added 2026-12-28 — conversational voice assistant (the real goal)
+Not just dictation: a hands-free, Watson-Mobile-style voice assistant in /terminal that discusses the project, helps formulate the prompt, reads it back, and submits on a verbal "go ahead." Web, not native (he finds his native Watson apps worse). Loop + design in `docs/architecture/tesla-terminal-design.md` → "CONVERSATIONAL ASSISTANT MODE". Buildable regardless of Tesla TTS support (OpenAI voice fallback is known-good).
+
 ## Status
 - ✅ Step 0 built: voice capability probe at `/terminal/voicecheck.html` (deployed for Tesla testing).
 - ⏳ Awaiting: Tesla voice-probe result; Evan's pick on auth model + transport (see `docs/architecture/tesla-terminal-design.md`).

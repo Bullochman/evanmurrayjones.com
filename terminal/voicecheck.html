@@ -36,6 +36,7 @@
   .status.ok{background:rgba(87,199,122,.16);color:var(--ok);border-color:rgba(87,199,122,.4)}
   .status.rec{background:rgba(224,177,80,.16);color:var(--warn);border-color:rgba(224,177,80,.45)}
   .status.bad{background:rgba(232,113,79,.16);color:var(--bad);border-color:rgba(232,113,79,.4)}
+  .status.warn{background:rgba(224,177,80,.14);color:var(--busy);border-color:rgba(224,177,80,.4)}
   audio{width:100%;margin-top:14px}
 
   details{margin-top:8px}
@@ -63,6 +64,11 @@
     <div id="status" class="status">Ready. Tap the button and say something.</div>
     <audio id="playback" controls hidden></audio>
     <p class="hint" id="timer"></p>
+  </div>
+
+  <div class="card">
+    <button id="talkback" class="talk" style="background:var(--surface2);color:var(--text);border:1px solid var(--border);font-size:22px;padding:28px 20px">🔊 Tap to hear it talk back</button>
+    <div id="ttsStatus" class="status">For the hands-free assistant: can the car speak on its own? Tap to test.</div>
   </div>
 
   <div class="card">
@@ -139,6 +145,28 @@
   function cleanup(){ if(stream){ stream.getTracks().forEach(function(t){t.stop()}); stream=null; } }
 
   talk.addEventListener('click',function(){ recording?stop():start(); });
+
+  /* ---- Talk-back (TTS) probe: does the Tesla speak natively? ---- */
+  var tb=document.getElementById('talkback');
+  var tbStatus=document.getElementById('ttsStatus');
+  function tset(cls,msg){ tbStatus.className='status '+(cls||''); tbStatus.textContent=msg; }
+  if(!('speechSynthesis' in window)){
+    tset('bad','No built-in speech here — the assistant will speak through OpenAI (server), which we know works since playback plays.');
+    tb.disabled=true; tb.style.opacity=.6;
+  } else {
+    tb.addEventListener('click',function(){
+      try{
+        window.speechSynthesis.cancel();
+        var u=new SpeechSynthesisUtterance('Hey Evan. If you can hear this, the Tesla can speak on its own. This is how your assistant will talk back, hands free.');
+        u.rate=1; u.onstart=function(){ tset('rec','● Speaking… did you hear it?'); };
+        u.onend=function(){ tset('ok','✅ If you heard that, native talk-back works — instant and free. If silent, we use OpenAI voice through the server (still fully hands-free).'); };
+        u.onerror=function(e){ tset('bad','Speech error: '+(e.error||'unknown')+'. We fall back to OpenAI voice through the server.'); };
+        var voices=window.speechSynthesis.getVoices();
+        window.speechSynthesis.speak(u);
+        setTimeout(function(){ if(tbStatus.className.indexOf('rec')<0 && tbStatus.className.indexOf('ok')<0) tset('warn','Tried to speak ('+(voices.length)+' voices found). If you heard nothing, native talk-back is dead here — we use OpenAI voice instead.'); },1800);
+      }catch(e){ tset('bad','Could not speak: '+e.message+'. Server voice fallback it is.'); }
+    });
+  }
 })();
 </script>
 </body>
