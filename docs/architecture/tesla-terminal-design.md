@@ -14,10 +14,12 @@ So the feature is really **three parts**, only the first of which lives on the s
 ## Build order (voice-first, per Evan)
 **Step 0 — Voice probe (DONE, deployed).** `/terminal/voicecheck.html`. Tells us whether the Tesla Chromium has `webkitSpeechRecognition`, mic (`getUserMedia`), and in-page recording (`MediaRecorder`). Everything branches on this. Evan tests it at a charger and screenshots the pills.
 
-**Step 1 — Voice path, decided by the probe:**
-- If Web Speech works → transcribe in-browser, free, zero backend for voice. Best case.
-- If not → **MediaRecorder → POST audio to a transcription endpoint** (Whisper on Lightsail, or Claude API). Robust, platform-independent.
-- Last resort → phone-as-mic paired to the session.
+**Step 1 — Voice path — DECIDED BY TESLA TEST (Evan, 2026-12-28):**
+- ❌ **Built-in Web Speech is DEAD on the Tesla** — `webkitSpeechRecognition` throws a **"network" error** (its speech backend is blocked in the car). Do not rely on it.
+- ✅ **Mic + in-page recording (getUserMedia + MediaRecorder) WORK** on the Tesla.
+- → **PATH = record-and-transcribe:** MediaRecorder captures audio → POST to our authenticated backend → **OpenAI Whisper** (OPENAI_API_KEY already in ~/claudecode/.secrets.env) → text → send as prompt. Key stays server-side, NEVER in the static page.
+- **UX LOCKED:** single **tap to start, tap to stop** — no press-and-hold (Web Speech's stop-on-silence is what made it feel like holding). MediaRecorder runs until he taps stop.
+- Status text must be **large and persistent** (he reported it flashed too briefly to read) — fixed in voicecheck.html.
 
 **Step 2 — Transport / relay.** DECISION NEEDED (see below).
 
