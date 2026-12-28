@@ -212,8 +212,26 @@
     head.addEventListener('click',function(){if(c.classList.contains('max'))return;c.classList.toggle('collapsed');setCollapsed(s.id,c.classList.contains('collapsed'));});
 
     function pushTerm(t){var sp=document.createElement('span');sp.className='u';sp.textContent='> '+t+'\n';term.appendChild(sp);term.scrollTop=term.scrollHeight;}
-    function doSend(text){ if(!text.trim())return; pushTerm(text); box.value='';box.style.height='';
-      postPrompt(s.id,text).then(function(r){ mini.textContent=r&&r.demo?'Preview: not sent (no live connection).':'Sent.'; setTimeout(function(){mini.textContent='';},2500); if(!DEMO) setTimeout(refreshTail,1500); }); }
+    var pollTimer=null;
+    function stopPoll(){ if(pollTimer){clearInterval(pollTimer);pollTimer=null;} }
+    function doSend(text){ if(!text.trim())return; pushTerm(text); box.value='';box.style.height='auto';
+      stopPoll(); mini.textContent='⏳ Sending…';
+      var dot=head.querySelector('.dot');
+      postPrompt(s.id,text).then(function(r){
+        if(r&&r.demo){ mini.textContent='Preview: not sent (no live connection).'; setTimeout(function(){mini.textContent='';},2600); return; }
+        if(r&&(r.error||r.ok===false)){ mini.textContent='⚠︎ Couldn\u2019t deliver'+(r.error?' ('+r.error+')':'')+' — is that session ready?'; return; }
+        // delivered: show it working, then watch the transcript for the reply
+        mini.textContent='⏳ Working… watching for the reply'; if(dot){dot.className='dot busy';}
+        var baseLen=term.textContent.length, tries=0, grew=false;
+        pollTimer=setInterval(function(){ tries++;
+          getTail(s.id).then(function(t){
+            if(t && t.length!==baseLen){ term.textContent=t; term.scrollTop=term.scrollHeight;
+              if(t.length>baseLen){ grew=true; mini.textContent='✓ Replying…'; } }
+            if(tries>=36){ stopPoll(); mini.textContent=grew?'✓ Updated.':'No change yet — tap ↻ to keep checking.'; if(dot){dot.className='dot idle';} }
+          }).catch(function(){});
+        },2000);
+      }).catch(function(){ mini.textContent='⚠︎ Send failed — can\u2019t reach the relay.'; });
+    }
     send.addEventListener('click',function(){doSend(box.value);});
     box.addEventListener('input',function(){box.style.height='auto';box.style.height=Math.min(box.scrollHeight,220)+'px';});
 
