@@ -27,6 +27,11 @@ So the feature is really **three parts**, only the first of which lives on the s
 
 **Step 5 — Write path.** Voice → text → deliver as a prompt to the chosen session (same mechanism these cross-session prompts already use). Show a confirm of what was heard before it sends (not a *safety* gate — just so a misheard prompt isn't fired blind; Evan's hands-free, he can't easily fix a wrong send).
 
+## ✅ DECISIONS LOCKED (Evan, 2026-12-28): "Both" = A/A
+- **Transport = A** — ride the existing Remote Control relay.
+- **Auth = A** — device-code pairing + long-lived signed cookie. NOT a username/password form (he never types in the car): Tesla shows a code → he approves once from Mac/phone → cookie persists.
+- The live `/terminal/voicecheck.html` probe needs **no login** — it controls nothing; he can open it directly to test voice.
+
 ## DECISION 1 — Transport
 - **A. Ride the existing Remote Control relay.** His sessions already relay prompts between machines (that infra is literally delivering these messages). If it exposes an authenticated cloud endpoint, /terminal rides it — least new code, reuses a trusted path. **Recommended** — pending a look at what Remote Control actually exposes.
 - **B. New tiny relay** on his Lightsail box (he already runs one) behind a Cloudflare tunnel; Mac agent connects out, Tesla connects in. More control, more to build/secure.
@@ -34,6 +39,9 @@ So the feature is really **three parts**, only the first of which lives on the s
 ## DECISION 2 — Auth (no keyboard, no 1Password)
 - **A. Device-code pairing + long-lived signed cookie (Recommended).** Tesla shows a short code; he approves once from his Mac (or phone); server sets a signed, long-lived httpOnly cookie on the Tesla. Never types a password again. Revocable from the Mac.
 - **B. One-time QR** generated on the Mac, embedding a signed token; scanning sets the same cookie. Fine if the Tesla can scan — but it can't easily, so QR is better shown→typed... which defeats "no keyboard." A-over-B.
+
+## Transport feasibility — CONFIRMED (2026-12-28)
+`ListAgents` from the relay session returns the full roster (interactive + Remote Control + cloud), each with name, kind, and live state (idle / busy / shell / offline). → the collapsible session list is free. `SendMessage(to: <session>, message: <prompt>)` is the write path (already how cross-session prompts arrive). **One gap:** `ListAgents` gives *state* but not the terminal *text*; "get the contents of the terminal" needs tailing each session's output/transcript — the one new backend piece to build. (Session names are sensitive — divorce, DNA, financial, etc. — so they are NEVER written into this public repo; the relay fetches them live at request time behind auth.)
 
 ## Security posture (firm)
 This is a **public front door that can drive his AI agents**. So:
