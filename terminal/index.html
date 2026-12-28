@@ -16,201 +16,244 @@
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
   }
   *{box-sizing:border-box}
-  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);
-    -webkit-text-size-adjust:100%;line-height:1.5}
-  .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;
-    padding:14px 18px;background:rgba(21,20,15,.92);backdrop-filter:blur(8px);
-    border-bottom:1px solid var(--border)}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-text-size-adjust:100%;line-height:1.5}
+  .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 18px;
+    background:rgba(21,20,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
   .seal{width:34px;height:34px;flex:0 0 auto}
   .title{font-family:var(--serif);font-size:22px;font-weight:700}
-  .conn{margin-left:auto;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;
-    background:rgba(224,177,80,.16);color:var(--busy);white-space:nowrap}
-  .refresh{border:1px solid var(--border);background:var(--surface2);color:var(--text);
-    border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer;
-    touch-action:manipulation}
-  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 70px}
-  .banner{background:rgba(224,177,80,.12);border:1px solid rgba(224,177,80,.4);color:#f0d9a6;
-    border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px}
+  .conn{margin-left:auto;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  .conn.demo{background:rgba(224,177,80,.16);color:var(--busy)} .conn.live{background:rgba(87,199,122,.16);color:var(--ok)}
+  .refresh{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .wrap{max-width:900px;margin:0 auto;padding:16px 14px 80px}
+  .banner{background:rgba(224,177,80,.12);border:1px solid rgba(224,177,80,.4);color:#f0d9a6;border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px}
 
-  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;
-    margin:0 0 14px;overflow:hidden}
-  .head{display:flex;align-items:center;gap:12px;padding:16px 16px;cursor:pointer;
-    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  /* pairing screen */
+  .pair{max-width:520px;margin:40px auto;text-align:center}
+  .code{font-family:var(--mono);font-size:64px;font-weight:800;letter-spacing:.12em;color:var(--accent);margin:18px 0;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px}
+  .pair p{color:var(--soft);font-size:17px}
+
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:16px;margin:0 0 14px;overflow:hidden}
+  .head{display:flex;align-items:center;gap:12px;padding:16px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
   .dot{width:12px;height:12px;border-radius:50%;flex:0 0 auto;background:var(--faint)}
-  .dot.idle{background:var(--ok)} .dot.busy{background:var(--busy);
-    animation:pulse 1.2s ease-in-out infinite} .dot.shell{background:var(--accent)}
-  .dot.offline{background:var(--faint)}
+  .dot.idle{background:var(--ok)} .dot.busy{background:var(--busy);animation:pulse 1.2s ease-in-out infinite}
+  .dot.shell{background:var(--accent)} .dot.blocked{background:var(--busy)} .dot.offline,.dot.background{background:var(--faint)}
   @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
   .name{font-size:18px;font-weight:700;flex:1 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .state{font-size:13px;color:var(--faint);text-transform:uppercase;letter-spacing:.05em}
   .chev{width:22px;height:22px;flex:0 0 auto;transition:transform .18s;color:var(--faint)}
   .card.collapsed .chev{transform:rotate(-90deg)}
-  .body{padding:0 16px 16px}
-  .card.collapsed .body{display:none}
+  .body{padding:0 16px 16px}.card.collapsed .body{display:none}
 
-  .term{background:var(--term);border:1px solid var(--border);border-radius:10px;
-    font-family:var(--mono);font-size:14px;line-height:1.45;color:#d7d3c6;
-    padding:12px;height:230px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;
-    -webkit-overflow-scrolling:touch}
+  .term{background:var(--term);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:14px;line-height:1.45;color:#d7d3c6;padding:12px;height:220px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-overflow-scrolling:touch}
   .term .u{color:var(--accent)} .term .ok{color:var(--ok)} .term .dim{color:var(--faint)}
 
+  .assistant{margin-top:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);padding:12px;display:none}
+  .assistant.on{display:block}
+  .dialog{font-size:16px;max-height:160px;overflow-y:auto}
+  .dialog .me{color:var(--soft)} .dialog .as{color:var(--text);font-weight:600;margin:4px 0 10px}
+  .draft{margin-top:8px;background:var(--term);border:1px dashed var(--accent);border-radius:10px;padding:10px;font-family:var(--mono);font-size:14px;color:#e9e4d6;display:none}
+  .draft.show{display:block}
+
   .inputrow{display:flex;gap:10px;margin-top:12px;align-items:flex-end}
-  .promptbox{flex:1 1 auto;min-height:56px;max-height:160px;resize:none;background:var(--surface2);
-    color:var(--text);border:1px solid var(--border);border-radius:14px;padding:14px;
-    font-size:18px;font-family:var(--font);line-height:1.4}
-  .mic,.send{border:0;border-radius:14px;font-size:22px;font-weight:800;cursor:pointer;
-    touch-action:manipulation;padding:0 18px;height:56px;flex:0 0 auto}
+  .promptbox{flex:1 1 auto;min-height:56px;max-height:160px;resize:none;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:14px;padding:14px;font-size:18px;font-family:var(--font);line-height:1.4}
+  .btn{border:0;border-radius:14px;font-size:20px;font-weight:800;cursor:pointer;touch-action:manipulation;padding:0 16px;height:56px;flex:0 0 auto}
+  .talkbtn{background:var(--accent);color:#1a120e;width:100%;height:64px;font-size:22px;border-radius:16px;margin-top:10px}
+  .talkbtn.rec{background:var(--busy);animation:pulse 1.1s ease-in-out infinite}
   .mic{background:var(--surface2);color:var(--text);border:1px solid var(--border);min-width:60px}
   .mic.rec{background:var(--busy);color:#1a120e;animation:pulse 1.1s ease-in-out infinite}
   .send{background:var(--accent);color:#1a120e;min-width:84px}
-  .send:active,.mic:active{filter:brightness(.9)}
+  .btn:active{filter:brightness(.9)}
+  .asstoggle{background:none;border:1px solid var(--accent);color:var(--accent);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px}
+  .asstoggle.on{background:var(--accent);color:#1a120e}
   .mini{font-size:13px;color:var(--faint);margin-top:8px;min-height:18px}
 </style>
 </head>
 <body>
   <div class="topbar">
-    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true">
-      <circle cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" stroke-width="5"/>
-      <text x="50" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="var(--accent)">EMJ</text>
-    </svg>
+    <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" stroke-width="5"/><text x="50" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="var(--accent)">EMJ</text></svg>
     <span class="title">Terminal</span>
-    <span class="conn" id="conn">Preview · sign-in coming</span>
+    <span class="conn demo" id="conn">Preview</span>
     <button class="refresh" id="refresh">↻</button>
   </div>
-
-  <div class="wrap">
-    <div class="banner" id="banner">
-      <b>Preview.</b> This is the real layout with sample projects. It is not connected to your live sessions yet — that needs the device-code sign-in + relay backend. Voice capture below works now; it’ll transcribe and send once the backend is live.
-    </div>
-    <div id="list"></div>
-  </div>
+  <div class="wrap"><div id="root"></div></div>
 
 <script>
 (function(){
-  /* ========= DATA SOURCE ==========================================
-     DEMO mode uses placeholder projects (real names are sensitive and
-     never belong in this public page). When the signed-in relay exists,
-     set DEMO=false and implement fetchSessions/fetchTail/sendPrompt to
-     call it — the UI below doesn't change. */
-  var DEMO = true;
-  var API = ''; // relay base URL, set when backend exists
+  /* ===== CONFIG =====
+     API_BASE empty => DEMO (safe public preview, no backend).
+     Set it to the relay's tunnel URL to go live; the device-code sign-in +
+     per-session cards + hands-free assistant all activate automatically. */
+  var API_BASE = '';
+  var DEMO = !API_BASE;
 
-  var DEMO_SESSIONS = [
-    { id:'p1', name:'Project One', kind:'interactive', state:'busy',
-      tail:[['dim','$ running tests…'],['','  PASS  src/auth.test.ts'],['','  PASS  src/relay.test.ts'],['ok','✔ 2 suites passed'],['u','> '] ] },
-    { id:'p2', name:'Project Two', kind:'interactive', state:'idle',
-      tail:[['dim','$ git status'],['','On branch main'],['','nothing to commit, working tree clean'],['u','> '] ] },
-    { id:'p3', name:'Project Three', kind:'interactive', state:'idle',
-      tail:[['dim','Last prompt: “summarize today’s changes”'],['','Done — 3 files updated, pushed to origin.'],['u','> '] ] },
-    { id:'p4', name:'Project Four', kind:'shell', state:'shell',
-      tail:[['dim','evan@mac ~/claudecode/project-four %'],['u','> '] ] }
-  ];
+  var root=document.getElementById('root');
+  var connEl=document.getElementById('conn');
+  function api(path,opts){ opts=opts||{}; opts.credentials='include';
+    return fetch(API_BASE+path,opts); }
 
-  function fetchSessions(){
+  var DEMO_SESSIONS=[
+    {id:'p1',name:'Project One',kind:'interactive',state:'busy'},
+    {id:'p2',name:'Project Two',kind:'interactive',state:'idle'},
+    {id:'p3',name:'Project Three',kind:'interactive',state:'idle'},
+    {id:'p4',name:'Project Four',kind:'shell',state:'shell'}];
+  var DEMO_TAIL={
+    p1:'$ running tests…\n  PASS src/auth.test.ts\n  PASS src/relay.test.ts\n✔ 2 suites passed\n> ',
+    p2:'$ git status\nOn branch main\nnothing to commit, working tree clean\n> ',
+    p3:'Last prompt: “summarize today’s changes”\nDone — 3 files updated, pushed.\n> ',
+    p4:'evan@mac ~/claudecode/project-four %\n> '};
+
+  function getSessions(){
     if(DEMO) return Promise.resolve(DEMO_SESSIONS);
-    return fetch(API+'/sessions',{credentials:'include'}).then(function(r){return r.json();});
+    return api('/api/sessions').then(function(r){return r.json();}).then(function(d){return d.sessions||[];});
   }
-  function fetchTail(id){
-    if(DEMO){ var s=DEMO_SESSIONS.filter(function(x){return x.id===id;})[0]; return Promise.resolve(s?s.tail:[]); }
-    return fetch(API+'/sessions/'+encodeURIComponent(id)+'/tail',{credentials:'include'}).then(function(r){return r.json();});
+  function getTail(id){
+    if(DEMO) return Promise.resolve(DEMO_TAIL[id]||'> ');
+    return api('/api/tail?session='+encodeURIComponent(id)).then(function(r){return r.json();}).then(function(d){return d.text||'> ';});
   }
-  function sendPrompt(id,text){
-    if(DEMO) return Promise.resolve({ok:true,demo:true});
-    return fetch(API+'/sessions/'+encodeURIComponent(id)+'/prompt',{method:'POST',
-      credentials:'include',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({prompt:text})}).then(function(r){return r.json();});
+  function postPrompt(id,text){
+    if(DEMO) return Promise.resolve({demo:true});
+    return api('/api/prompt',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:id,text:text})}).then(function(r){return r.json();});
   }
-
-  /* ========= COLLAPSE MEMORY ========= */
-  function collapsed(id){ try{ return localStorage.getItem('emjterm.collapsed.'+id)==='1'; }catch(e){ return false; } }
-  function setCollapsed(id,v){ try{ localStorage.setItem('emjterm.collapsed.'+id, v?'1':'0'); }catch(e){} }
-
-  /* ========= RENDER ========= */
-  var list=document.getElementById('list');
-  function renderTail(el,lines){
-    el.innerHTML='';
-    lines.forEach(function(l){ var span=document.createElement('span'); if(l[0]) span.className=l[0];
-      span.textContent=l[1]+'\n'; el.appendChild(span); });
-    el.scrollTop=el.scrollHeight;
+  function transcribe(blob){
+    if(DEMO) return Promise.resolve({text:'(demo: transcription runs live once connected)'});
+    return api('/api/transcribe',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:blob}).then(function(r){return r.json();});
+  }
+  function converse(messages,context){
+    if(DEMO) return Promise.resolve({say:'Demo mode — I\u2019ll really talk this through once the relay is connected.',action:null});
+    return api('/api/converse',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:messages,context:context})}).then(function(r){return r.json();});
+  }
+  function speak(text){
+    if(DEMO || !text) return;
+    api('/api/tts',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text})})
+      .then(function(r){return r.blob();}).then(function(b){ new Audio(URL.createObjectURL(b)).play().catch(function(){}); });
   }
 
+  /* ===== collapse memory ===== */
+  function collapsed(id){try{return localStorage.getItem('emjterm.c.'+id)==='1';}catch(e){return false;}}
+  function setCollapsed(id,v){try{localStorage.setItem('emjterm.c.'+id,v?'1':'0');}catch(e){}}
+
+  /* ===== audio capture (tap to start, tap to stop) ===== */
+  function Recorder(onDone){
+    var stream=null,mr=null,chunks=[],rec=false;
+    this.recording=function(){return rec;};
+    this.toggle=function(onState){
+      if(rec){ try{if(mr&&mr.state!=='inactive')mr.stop();}catch(e){} return; }
+      if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)) return onDone(null,'no-mic');
+      navigator.mediaDevices.getUserMedia({audio:true}).then(function(s){
+        stream=s;chunks=[];mr=new MediaRecorder(stream);
+        mr.ondataavailable=function(e){if(e.data&&e.data.size)chunks.push(e.data);};
+        mr.onstop=function(){rec=false;if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;}
+          onDone(new Blob(chunks,{type:(chunks[0]&&chunks[0].type)||'audio/webm'}));};
+        mr.start();rec=true;if(onState)onState();
+      }).catch(function(err){onDone(null,err.name);});
+    };
+  }
+
+  /* ===== card ===== */
   function card(s){
-    var c=document.createElement('div'); c.className='card'+(collapsed(s.id)?' collapsed':'');
-    var head=document.createElement('div'); head.className='head';
-    head.innerHTML=
-      '<span class="dot '+s.state+'"></span>'+
-      '<span class="name"></span>'+
-      '<span class="state">'+s.state+'</span>'+
-      '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
+    var c=document.createElement('div');c.className='card'+(collapsed(s.id)?' collapsed':'');
+    var head=document.createElement('div');head.className='head';
+    head.innerHTML='<span class="dot '+s.state+'"></span><span class="name"></span><span class="state">'+s.state+'</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M6 9l6 6 6-6"/></svg>';
     head.querySelector('.name').textContent=s.name;
+    var body=document.createElement('div');body.className='body';
+    var term=document.createElement('div');term.className='term';term.textContent='loading…';
 
-    var body=document.createElement('div'); body.className='body';
-    var term=document.createElement('div'); term.className='term';
-    var inputrow=document.createElement('div'); inputrow.className='inputrow';
-    var mic=document.createElement('button'); mic.className='mic'; mic.textContent='🎙️';
-    var box=document.createElement('textarea'); box.className='promptbox'; box.rows=1;
-    box.placeholder='Type a prompt… or tap 🎙️ to talk';
-    var send=document.createElement('button'); send.className='send'; send.textContent='Send';
-    var mini=document.createElement('div'); mini.className='mini';
-    inputrow.appendChild(mic); inputrow.appendChild(box); inputrow.appendChild(send);
-    body.appendChild(term); body.appendChild(inputrow); body.appendChild(mini);
-    c.appendChild(head); c.appendChild(body);
+    // assistant panel
+    var asstoggle=document.createElement('button');asstoggle.className='asstoggle';asstoggle.textContent='🗣️ Hands-free assistant';
+    var panel=document.createElement('div');panel.className='assistant';
+    var dialog=document.createElement('div');dialog.className='dialog';
+    var draft=document.createElement('div');draft.className='draft';
+    var talk=document.createElement('button');talk.className='btn talkbtn';talk.textContent='🎙️ Tap to talk';
+    panel.appendChild(dialog);panel.appendChild(draft);panel.appendChild(talk);
 
-    fetchTail(s.id).then(function(lines){ renderTail(term,lines); });
+    // manual row
+    var inputrow=document.createElement('div');inputrow.className='inputrow';
+    var mic=document.createElement('button');mic.className='btn mic';mic.textContent='🎙️';
+    var box=document.createElement('textarea');box.className='promptbox';box.rows=1;box.placeholder='Type a prompt… or use the assistant above';
+    var send=document.createElement('button');send.className='btn send';send.textContent='Send';
+    inputrow.appendChild(mic);inputrow.appendChild(box);inputrow.appendChild(send);
+    var mini=document.createElement('div');mini.className='mini';
 
-    head.addEventListener('click',function(){ c.classList.toggle('collapsed'); setCollapsed(s.id,c.classList.contains('collapsed')); });
+    body.appendChild(term);body.appendChild(asstoggle);body.appendChild(panel);body.appendChild(inputrow);body.appendChild(mini);
+    c.appendChild(head);c.appendChild(body);
 
-    function doSend(){
-      var t=box.value.trim(); if(!t) return;
-      var sp=document.createElement('span'); sp.className='u'; sp.textContent='> '+t+'\n'; term.appendChild(sp); term.scrollTop=term.scrollHeight;
-      box.value=''; box.style.height='';
-      sendPrompt(s.id,t).then(function(r){
-        mini.textContent = r&&r.demo ? 'Preview: prompt not sent (no live connection yet).' : 'Sent.';
-        setTimeout(function(){mini.textContent='';},2500);
-      });
-    }
-    send.addEventListener('click',doSend);
-    box.addEventListener('input',function(){ box.style.height='auto'; box.style.height=Math.min(box.scrollHeight,160)+'px'; });
+    function refreshTail(){ getTail(s.id).then(function(t){term.textContent=t;term.scrollTop=term.scrollHeight;}); }
+    refreshTail();
+    head.addEventListener('click',function(){c.classList.toggle('collapsed');setCollapsed(s.id,c.classList.contains('collapsed'));});
 
-    /* ----- tap-to-toggle voice capture (record-and-transcribe path) ----- */
-    var stream=null,mr=null,chunks=[],recording=false;
-    mic.addEventListener('click',function(){
-      if(recording){ try{ if(mr&&mr.state!=='inactive') mr.stop(); }catch(e){} return; }
-      if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder)){
-        mini.textContent='Mic not available in this browser.'; return; }
-      navigator.mediaDevices.getUserMedia({audio:true}).then(function(st){
-        stream=st; chunks=[]; mr=new MediaRecorder(stream);
-        mr.ondataavailable=function(e){ if(e.data&&e.data.size) chunks.push(e.data); };
-        mr.onstop=function(){
-          var blob=new Blob(chunks,{type:(chunks[0]&&chunks[0].type)||'audio/webm'});
-          recording=false; mic.classList.remove('rec'); mic.textContent='🎙️';
-          if(stream){stream.getTracks().forEach(function(t){t.stop()});stream=null;}
-          if(DEMO){ mini.textContent='Captured '+Math.round(blob.size/1024)+' KB. Transcription wires in after sign-in.'; return; }
-          mini.textContent='Transcribing…';
-          var fd=new FormData(); fd.append('audio',blob,'clip.webm');
-          fetch(API+'/transcribe',{method:'POST',credentials:'include',body:fd})
-            .then(function(r){return r.json();})
-            .then(function(j){ box.value=(box.value?box.value+' ':'')+(j.text||''); box.focus(); mini.textContent=''; box.dispatchEvent(new Event('input')); })
-            .catch(function(){ mini.textContent='Transcription failed.'; });
-        };
-        mr.start(); recording=true; mic.classList.add('rec'); mic.textContent='●';
-        mini.textContent='Listening… tap 🎙️ again to stop.';
-      }).catch(function(err){ mini.textContent='Mic blocked: '+err.name+'. Grant mic permission and retry.'; });
+    function pushTerm(t){var sp=document.createElement('span');sp.className='u';sp.textContent='> '+t+'\n';term.appendChild(sp);term.scrollTop=term.scrollHeight;}
+    function doSend(text){ if(!text.trim())return; pushTerm(text); box.value='';box.style.height='';
+      postPrompt(s.id,text).then(function(r){ mini.textContent=r&&r.demo?'Preview: not sent (no live connection).':'Sent.'; setTimeout(function(){mini.textContent='';},2500); if(!DEMO) setTimeout(refreshTail,1500); }); }
+    send.addEventListener('click',function(){doSend(box.value);});
+    box.addEventListener('input',function(){box.style.height='auto';box.style.height=Math.min(box.scrollHeight,160)+'px';});
+
+    // manual mic -> fill box
+    var mrec=new Recorder(function(blob,err){ mic.classList.remove('rec');mic.textContent='🎙️';
+      if(!blob){mini.textContent='Mic: '+err;return;} mini.textContent='Transcribing…';
+      transcribe(blob).then(function(j){box.value=(box.value?box.value+' ':'')+(j.text||'');box.dispatchEvent(new Event('input'));mini.textContent='';}); });
+    mic.addEventListener('click',function(){ if(mrec.recording()){mrec.toggle();return;} mrec.toggle(function(){mic.classList.add('rec');mic.textContent='●';mini.textContent='Listening… tap to stop.';}); });
+
+    // assistant hands-free loop
+    asstoggle.addEventListener('click',function(){panel.classList.toggle('on');asstoggle.classList.toggle('on');});
+    var convo=[]; var pendingPrompt=null;
+    function addDialog(cls,txt){var d=document.createElement('div');d.className=cls;d.textContent=(cls==='me'?'You: ':'Assistant: ')+txt;dialog.appendChild(d);dialog.scrollTop=dialog.scrollHeight;}
+    var arec=new Recorder(function(blob,err){ talk.classList.remove('rec');talk.textContent='🎙️ Tap to talk';
+      if(!blob){addDialog('as','Mic unavailable: '+err);return;}
+      talk.textContent='…thinking'; 
+      transcribe(blob).then(function(j){
+        var heard=j.text||''; if(!heard.trim()){talk.textContent='🎙️ Tap to talk';return;}
+        addDialog('me',heard); convo.push({role:'user',content:heard});
+        return converse(convo,term.textContent);
+      }).then(function(resp){ if(!resp)return; talk.textContent='🎙️ Tap to talk';
+        convo.push({role:'assistant',content:JSON.stringify(resp)});
+        addDialog('as',resp.say); speak(resp.say);
+        if(resp.action && resp.action.type==='submit'){ pendingPrompt=resp.action.prompt;
+          draft.textContent='→ '+pendingPrompt; draft.classList.add('show');
+          doSend(pendingPrompt); draft.classList.remove('show'); pendingPrompt=null; }
+      }).catch(function(){talk.textContent='🎙️ Tap to talk';addDialog('as','Something went wrong.');});
     });
+    talk.addEventListener('click',function(){ if(arec.recording()){arec.toggle();return;} arec.toggle(function(){talk.classList.add('rec');talk.textContent='● Listening — tap when done';}); });
 
     return c;
   }
 
-  function load(){
-    fetchSessions().then(function(sessions){
-      list.innerHTML='';
-      if(!sessions.length){ list.innerHTML='<div class="banner">No open sessions.</div>'; return; }
-      sessions.forEach(function(s){ list.appendChild(card(s)); });
-      document.getElementById('conn').textContent = DEMO ? 'Preview · sign-in coming' : (sessions.length+' sessions');
+  /* ===== pairing screen ===== */
+  function renderPairing(){
+    root.innerHTML='';
+    var d=document.createElement('div');d.className='pair';
+    d.innerHTML='<h2>Pair this Tesla</h2><p>On your Mac, run:<br><code>python3 approve.py CODE</code></p><div class="code" id="code">····</div><p id="pairmsg">Getting a code…</p>';
+    root.appendChild(d);
+    api('/auth/start',{method:'POST'}).then(function(r){return r.json();}).then(function(j){
+      document.getElementById('code').textContent=j.user_code;
+      document.getElementById('pairmsg').textContent='Waiting for you to approve it on your Mac…';
+      var t=setInterval(function(){
+        api('/auth/poll?device_id='+j.device_id).then(function(r){return r.json();}).then(function(p){
+          if(p.approved){clearInterval(t);boot();}
+        });
+      },3000);
     });
   }
-  document.getElementById('refresh').addEventListener('click',load);
-  load();
+
+  function renderList(){
+    getSessions().then(function(sessions){
+      root.innerHTML='';
+      if(DEMO){ var b=document.createElement('div');b.className='banner';
+        b.innerHTML='<b>Preview.</b> Sample projects — not your live sessions yet. Everything (voice, assistant, collapse) works; it connects once the relay is set.'; root.appendChild(b);
+        connEl.className='conn demo';connEl.textContent='Preview'; }
+      else { connEl.className='conn live';connEl.textContent=sessions.length+' live'; }
+      if(!sessions.length){root.innerHTML+='<div class="banner">No open sessions.</div>';return;}
+      sessions.forEach(function(s){root.appendChild(card(s));});
+    });
+  }
+
+  function boot(){
+    if(DEMO){renderList();return;}
+    api('/auth/status').then(function(r){return r.json();}).then(function(s){
+      if(s.authed) renderList(); else renderPairing();
+    }).catch(function(){ root.innerHTML='<div class="banner">Can\u2019t reach the relay. Is it running?</div>'; });
+  }
+  document.getElementById('refresh').addEventListener('click',boot);
+  boot();
 })();
 </script>
 </body>
