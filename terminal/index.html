@@ -14,16 +14,19 @@
     --serif:"Iowan Old Style",Palatino,Georgia,serif;
     --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Roboto Mono",monospace;
+    --termfs:17px;
   }
   *{box-sizing:border-box}
   html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);-webkit-text-size-adjust:100%;line-height:1.5}
   .topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 18px;
-    background:rgba(21,20,15,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)}
+    background:var(--bg);border-bottom:1px solid var(--border)}
   .seal{width:34px;height:34px;flex:0 0 auto}
   .title{font-family:var(--serif);font-size:22px;font-weight:700}
   .conn{margin-left:auto;font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px;white-space:nowrap}
   .conn.demo{background:rgba(224,177,80,.16);color:var(--busy)} .conn.live{background:rgba(87,199,122,.16);color:var(--ok)}
   .refresh{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600;cursor:pointer;touch-action:manipulation}
+  .fsbtn{border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:12px;width:44px;height:44px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;line-height:1}
+  .fsbtn.minus{font-size:15px} .fsbtn.plus{font-size:20px}
   .wrap{max-width:900px;margin:0 auto;padding:16px 14px 80px}
   .banner{background:rgba(224,177,80,.12);border:1px solid rgba(224,177,80,.4);color:#f0d9a6;border-radius:12px;padding:12px 14px;font-size:14px;margin:0 0 16px}
 
@@ -51,10 +54,10 @@
   .card.max .head{position:sticky;top:0;background:var(--surface);border-bottom:1px solid var(--border);padding:16px 18px;cursor:default}
   .card.max .head .chev{display:none}
   .card.max .body{display:flex;flex-direction:column;flex:1 1 auto;min-height:0;padding:14px 16px}
-  .card.max .term{flex:1 1 auto;height:auto;min-height:0;font-size:18px}
+  .card.max .term{flex:1 1 auto;height:auto;min-height:0}
   .card.max .inputrow{position:sticky;bottom:0;background:var(--bg);padding:12px 0 6px;margin-top:10px}
 
-  .term{background:var(--term);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:17px;line-height:1.5;color:#d7d3c6;padding:16px;height:72vh;min-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-overflow-scrolling:touch}
+  .term{background:var(--term);border:1px solid var(--border);border-radius:10px;font-family:var(--mono);font-size:var(--termfs);line-height:1.5;color:#d7d3c6;padding:16px;height:72vh;min-height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-word;-webkit-overflow-scrolling:touch}
   .term .u{color:var(--accent)} .term .ok{color:var(--ok)} .term .dim{color:var(--faint)}
 
   .assistant{margin-top:12px;border:1px solid var(--border);border-radius:12px;background:var(--surface2);padding:12px;display:none}
@@ -83,6 +86,8 @@
     <svg class="seal" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="45" fill="none" stroke="var(--accent)" stroke-width="5"/><text x="50" y="64" text-anchor="middle" font-family="Georgia,serif" font-size="34" font-weight="700" fill="var(--accent)">EMJ</text></svg>
     <span class="title">Terminal</span>
     <span class="conn demo" id="conn">Preview</span>
+    <button class="fsbtn minus" id="fsminus" aria-label="Smaller text">A−</button>
+    <button class="fsbtn plus" id="fsplus" aria-label="Larger text">A+</button>
     <button class="refresh" id="refresh">↻</button>
   </div>
   <div class="wrap"><div id="root"></div></div>
@@ -110,6 +115,14 @@
   var connEl=document.getElementById('conn');
   function api(path,opts){ opts=opts||{}; opts.credentials='include';
     return fetch(API_BASE+path,opts); }
+
+  /* ===== terminal font size (A- / A+), persisted per device ===== */
+  function applyFont(px){ px=Math.max(13,Math.min(30,px));
+    try{localStorage.setItem('emjterm.fs',px);}catch(e){}
+    document.documentElement.style.setProperty('--termfs',px+'px'); return px; }
+  var curFs=(function(){var v=parseInt((function(){try{return localStorage.getItem('emjterm.fs');}catch(e){return null;}})(),10);return applyFont(v||17);})();
+  document.getElementById('fsminus').addEventListener('click',function(){curFs=applyFont(curFs-1);});
+  document.getElementById('fsplus').addEventListener('click',function(){curFs=applyFont(curFs+1);});
 
   var DEMO_SESSIONS=[
     {id:'p1',name:'Project One',kind:'interactive',state:'busy'},
