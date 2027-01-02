@@ -108,6 +108,11 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
 .aw{grid-column:2/4;grid-row:2;font-size:.8rem;color:var(--dim);margin-top:3px}
 .actnote{color:var(--faint);font-size:.78rem;margin-top:12px;padding-top:9px;border-top:1px solid var(--edge);line-height:1.5}
 .actnote b{color:var(--warm)}
+/* 12-hour activity forecast card (next to current conditions) */
+#activities{padding:4px 16px 8px}
+#activities .act{grid-template-columns:34px 1fr auto}
+#activities .act .ae{font-size:1.5rem}
+#actnote{color:var(--faint);font-size:.76rem;margin-top:8px;padding-top:8px;border-top:1px solid var(--edge);line-height:1.5}
 /* gulf small-boat panel */
 #gulfPanel{padding:16px}
 #gulfNow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -236,6 +241,7 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
   <div id="alerts"></div>
 
   <div id="cols">
+    <div id="leftcol">
     <div class="card" id="now">
       <div id="nowTop">
         <div><div id="temp">–</div></div>
@@ -245,6 +251,9 @@ button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
       <div id="feels"></div>
       <div id="src">Loading live weather…</div>
       <div id="grid"></div>
+    </div>
+      <div class="h2" style="margin-top:14px">Good to do — next 12 hours</div>
+      <div class="card" id="activities"><div style="color:var(--dim);padding:8px 2px">Loading…</div></div>
     </div>
 
     <div>
@@ -453,6 +462,7 @@ function render(w){
       ${pp>=5?`<span class="pp" style="grid-column:2;justify-self:center">${pp}%</span>`:''}</div>`;
   }
   $('#daily').innerHTML=dd;
+  renderActivities(w);
   renderWind(w);
 }
 
@@ -467,7 +477,51 @@ function warrow(dir,spd,sz=26){
 // wind value (in the active unit) -> mph, for activity thresholds
 const _MPHF={mph:1,kmh:0.6213712,kn:1.150779};
 const toMph=v=>ok(v)? v*(_MPHF[PREFS.windUnit]||1) : v;
-const ACTS=[{k:'leaf',e:'🍃',n:'Leaf blowing'},{k:'drone',e:'🚁',n:'Drone flying'},{k:'fish',e:'🎣',n:'Fishing'}];
+const ACTS=[{k:'leaf',e:'🍃',n:'Backpack blowing'},{k:'drone',e:'🚁',n:'Drone flying'},{k:'fish',e:'🎣',n:'Fishing'}];
+// ---- 12-hour activity outlook (shown next to current conditions) ----
+const ACT_HORIZON=12; // hours ahead
+function actForecast(k,w){
+  const h=w.hourly, now=Date.now(), rank={good:3,fair:2,poor:1,null:0};
+  const sts=[];
+  for(let i=0;i<h.time.length;i++){
+    const t=h.time[i]*1000; if(t<now-30*MIN||t>now+ACT_HORIZON*36e5) continue;
+    sts.push({i,t,st:actStatus(k,toMph(h.wind_speed_10m[i]),h.wind_direction_10m[i],toMph(h.wind_gusts_10m[i]))});
+  }
+  if(!sts.length) return {s:'poor',label:'No data',reason:''};
+  let best='poor';
+  for(const x of sts){ const s=x.st?x.st.s:'poor'; if(rank[s]>rank[best])best=s; }
+  // earliest contiguous run at the best tier
+  let a=-1,b=-1;
+  for(let j=0;j<sts.length;j++){
+    const s=sts[j].st?sts[j].st.s:'poor';
+    if(s===best){ if(a<0)a=j; b=j; } else if(a>=0) break;
+  }
+  const rep=sts[a>=0?a:0];
+  const reason=rep&&rep.st?rep.st.t:'';
+  let label;
+  if(best==='poor'){ label='Skip it — next 12 h'; }
+  else{
+    const lab=best==='good'?'Good':'OK';
+    const startT=sts[a].t, endT=sts[b].t+36e5, startsNow=startT<=now+45*MIN;
+    if(a===b) label = startsNow?`${lab} right now`:`${lab} around ${hourLbl(startT)}`;
+    else       label = startsNow?`${lab} now–${hourLbl(endT)}`:`${lab} ${hourLbl(startT)}–${hourLbl(endT)}`;
+  }
+  return {s:best,label,reason};
+}
+function renderActivities(w){
+  const el=$('#activities'); if(!el) return;
+  if(!w||!w.hourly||!w.hourly.wind_speed_10m){ el.innerHTML=''; return; }
+  let rows='';
+  for(const a of ACTS){
+    const f=actForecast(a.k,w);
+    rows+=`<div class="act"><span class="ae">${a.e}</span>`
+        + `<span class="an">${a.n}<small>${f.reason}</small></span>`
+        + `<span class="ap ${f.s}">${f.s.toUpperCase()}</span>`
+        + `<span class="aw">${f.label}</span></div>`;
+  }
+  rows+=`<div id="actnote">Next 12 h, based on wind, gusts &amp; direction. Backpack blowing favors an <b>east wind</b> (pushes leaves west, away from the pool); drone wants calm; fishing likes a light ripple.</div>`;
+  el.innerHTML=rows;
+}
 // status for an activity from mph (converted), from-direction, and gust mph
 function actStatus(k,mph,dir,gust){
   if(!ok(mph)) return null;
