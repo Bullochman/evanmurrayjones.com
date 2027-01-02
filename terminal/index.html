@@ -52,7 +52,8 @@
   .chev{width:22px;height:22px;flex:0 0 auto;transition:transform .18s;color:var(--faint)}
   .card.collapsed .chev{transform:rotate(-90deg)}
   .body{padding:0 16px 16px}.card.collapsed .body{display:none}
-  .maxbtn{width:40px;height:40px;flex:0 0 auto;border:1px solid var(--border);background:var(--surface2);color:var(--soft);border-radius:10px;font-size:19px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  .maxbtn{width:40px;height:40px;flex:0 0 auto;border:1px solid var(--border);background:var(--surface2);color:var(--soft);border-radius:10px;font-size:19px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center}
+  .maxbtn svg{width:20px;height:20px;display:block}
 
   /* prev/next session nav + "2 / 7" meta — only shown in maximize (car) mode */
   .maxnav{display:none;width:52px;height:52px;flex:0 0 auto;border:1px solid var(--border);background:var(--surface2);color:var(--text);border-radius:14px;font-size:28px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;align-items:center;justify-content:center;padding:0}
@@ -294,6 +295,9 @@
   function stepMax(d){ if(!maxCard) return; var i=CARDS.indexOf(maxCard); if(i<0) return;
     openMaxEl(CARDS[(i+d+CARDS.length)%CARDS.length]); }
 
+  // Four-corner fullscreen/expand glyph for the maximize button.
+  var EXPAND_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 9V4h-5"/><path d="M4 15v5h5"/><path d="M20 15v5h-5"/></svg>';
+
   /* ===== card ===== */
   function card(s){
     var c=document.createElement('div');c.className='card'+(collapsed(s.id)?' collapsed':'');
@@ -316,7 +320,7 @@
     var term=document.createElement('div');term.className='term';term.textContent='loading…';
 
     // maximize button
-    var maxbtn=document.createElement('button');maxbtn.className='maxbtn';maxbtn.textContent='⤢';maxbtn.setAttribute('aria-label','Maximize');
+    var maxbtn=document.createElement('button');maxbtn.className='maxbtn';maxbtn.innerHTML=EXPAND_SVG;maxbtn.setAttribute('aria-label','Maximize');
     head.insertBefore(maxbtn, head.querySelector('.chev'));
     maxbtn.addEventListener('click',function(e){ e.stopPropagation();
       if(c.classList.contains('max')) closeMax(); else openMaxEl(c); });
@@ -454,10 +458,10 @@
     };
     c._setMax=function(on){
       c.classList.toggle('max',on); document.body.classList.toggle('focusmode',on);
-      if(on){ c.classList.remove('collapsed'); setCollapsed(s.id,false); maxbtn.textContent='✕';
+      if(on){ c.classList.remove('collapsed'); setCollapsed(s.id,false); maxbtn.innerHTML='✕';
         var i=CARDS.indexOf(c); head.querySelector('.maxmeta').textContent=(i+1)+' / '+CARDS.length;
         refreshTail(); setTimeout(function(){term.scrollTop=term.scrollHeight;},40); }
-      else { maxbtn.textContent='⤢'; }
+      else { maxbtn.innerHTML=EXPAND_SVG; }
     };
 
     return c;
