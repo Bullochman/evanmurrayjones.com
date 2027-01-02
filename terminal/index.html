@@ -127,10 +127,29 @@
     }catch(e){ return ''; }
   })();
   var DEMO = !API_BASE;
+  // Remember once this device has ever connected, so future loads can auto-
+  // rediscover the relay (after a reboot changes the tunnel URL) with NO typing.
+  var ACT=(function(){try{return localStorage.getItem('emjterm.activated')==='1';}catch(e){return false;}})();
+  function markActive(){try{localStorage.setItem('emjterm.activated','1');}catch(e){}ACT=true;}
+  if(API_BASE) markActive();
+  function setRelay(u){ API_BASE=u||''; DEMO=!API_BASE; if(u){try{localStorage.setItem('emjterm.relay',u);}catch(e){} markActive();} }
+  // The site hosts a tiny pointer (/relay.json) holding the current tunnel URL;
+  // when the saved relay is stale/unreachable we re-read it and heal ourselves.
+  function discoverRelay(){
+    return fetch('/relay.json?c='+Date.now(),{cache:'no-store'})
+      .then(function(r){return r.ok?r.json():null;})
+      .then(function(j){return (j&&j.relay)||'';}).catch(function(){return '';});
+  }
 
   var root=document.getElementById('root');
   var connEl=document.getElementById('conn');
+  // Permanent sign-in: the relay hands back a signed token at pairing; we keep
+  // it on evanmurrayjones.com (a stable origin) and send it on every call, so a
+  // new tunnel URL after a reboot never forces a new 4-digit code.
+  var TOKEN=(function(){try{return localStorage.getItem('emjterm.token')||'';}catch(e){return '';}})();
+  function setToken(t){ TOKEN=t||''; if(t){try{localStorage.setItem('emjterm.token',t);}catch(e){} markActive();} }
   function api(path,opts){ opts=opts||{}; opts.credentials='include';
+    if(TOKEN){ opts.headers=opts.headers||{}; opts.headers['X-EMJ-Token']=TOKEN; }
     return fetch(API_BASE+path,opts); }
 
   /* ===== terminal font size (A- / A+), persisted per device ===== */
@@ -489,7 +508,7 @@
       document.getElementById('pairmsg').textContent='Waiting for you to approve it on your Mac…';
       var t=setInterval(function(){
         api('/auth/poll?device_id='+j.device_id).then(function(r){return r.json();}).then(function(p){
-          if(p.approved){clearInterval(t);boot();}
+          if(p.approved){ if(p.token) setToken(p.token); clearInterval(t); boot(); }
         });
       },3000);
     });
@@ -506,11 +525,27 @@
   }
 
   function boot(){
-    if(DEMO){ buildInitial(DEMO_SESSIONS); return; }
+    if(!API_BASE){
+      // never typed an address: if this device has connected before, find the
+      // relay on its own; otherwise show the safe public preview.
+      if(ACT){ discoverRelay().then(function(u){ if(u){ setRelay(u); liveBoot(); } else buildInitial(DEMO_SESSIONS); }); }
+      else buildInitial(DEMO_SESSIONS);
+      return;
+    }
+    liveBoot();
+  }
+  function liveBoot(){
     api('/auth/status').then(function(r){return r.json();}).then(function(s){
       if(s.authed){ getSessions().then(function(sess){ buildInitial(sess); startListPoll(); }); }
       else renderPairing();
-    }).catch(function(){ root.innerHTML='<div class="banner">Can\u2019t reach the relay. Is it running?</div>'; });
+    }).catch(function(){
+      // saved relay is dead — a reboot probably changed the tunnel. Heal from /relay.json.
+      root.innerHTML='<div class="banner">Reconnecting…</div>';
+      discoverRelay().then(function(u){
+        if(u && u!==API_BASE){ setRelay(u); liveBoot(); }
+        else { root.innerHTML='<div class="banner">Can\u2019t reach the relay. Is it running?</div>'; }
+      });
+    });
   }
   document.getElementById('refresh').addEventListener('click',boot);
 
